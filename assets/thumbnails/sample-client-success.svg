@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Placeholder thumbnail: client success story sample video coming soon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2A221F"/>
+      <stop offset="1" stop-color="#131518"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <!-- split-screen interview framing -->
+  <rect x="640" y="0" width="640" height="720" fill="#1B1E24"/>
+  <circle cx="420" cy="320" r="70" fill="#3A302C"/>
+  <path d="M280 720c0-110 62-210 140-210s140 100 140 210z" fill="#3A302C"/>
+  <circle cx="960" cy="320" r="70" fill="#2E333D"/>
+  <path d="M820 720c0-110 62-210 140-210s140 100 140 210z" fill="#2E333D"/>
+  <rect x="638" y="0" width="4" height="720" fill="#FF633D"/>
+  <!-- brand end-card mark -->
+  <rect x="1060" y="600" width="140" height="40" rx="6" fill="none" stroke="#F5F3EF" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 6"/>
+  <text x="1130" y="626" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" letter-spacing="1.5" fill="#9A9EA7">YOUR LOGO</text>
+</svg>
