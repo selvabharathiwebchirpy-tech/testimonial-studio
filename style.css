@@ -1,6 +1,6 @@
 /* ==========================================================================
    Webchirpy – Testimonial Video Studio
-   Design system: White / Near-black / Warm Cream (#F6ECCF)
+   Design system: White / Near-black / Vivid Purple (#8C00FF)
    ========================================================================== */
 
 /* ---------- 1. Tokens ---------- */
@@ -8,30 +8,30 @@
   /* Light Lavender + Orchid palette â€“ Version 3 (approved) */
   --soft-white: #FFFFFF;       /* clean white main background */
   --pale-lavender: #F5F6F8;    /* very light neutral surfaces */
-  --light-orchid: #FCF8EB;     /* pale cream details on dark surfaces */
-  --lavender: #FAF2DA;         /* soft cream accents on dark surfaces */
-  --orchid: #F6ECCF;           /* warm cream accents and icons */
+  --light-orchid: #F4E9FF;     /* pale purple details on dark surfaces */
+  --lavender: #E7CCFF;         /* soft purple accents on dark surfaces */
+  --orchid: #8C00FF;           /* vivid purple accents and icons */
   --plum: #111111;             /* near-black headings and text */
   --text-muted: #454545;       /* supporting text */
   --white: #FFFFFF;
 
   /* Gradients â€“ selective: CTAs, headline highlights, small bars */
-  --gradient-primary: linear-gradient(110deg, #FAF2DA, #F6ECCF);
-  --gradient-primary-hover: linear-gradient(110deg, #F6ECCF, #FAF2DA);
-  --gradient-text: linear-gradient(110deg, #111111 0%, #665431 100%);
+  --gradient-primary: linear-gradient(110deg, #E7CCFF, #8C00FF);
+  --gradient-primary-hover: linear-gradient(110deg, #8C00FF, #E7CCFF);
+  --gradient-text: linear-gradient(110deg, #111111 0%, #4B0877 100%);
 
   /* Channel values so translucent tints follow the palette */
   --plum-rgb: 17, 17, 17;
   --plum-ink-rgb: 17, 17, 17;
-  --orchid-rgb: 246, 236, 207;
-  --lavender-rgb: 250, 242, 218;
+  --orchid-rgb: 140, 0, 255;
+  --lavender-rgb: 231, 204, 255;
   --muted-rgb: 69, 69, 69;
   --on-dark-rgb: 255, 255, 255;
-  --on-dark-muted-rgb: 252, 248, 235;
+  --on-dark-muted-rgb: 244, 233, 255;
 
   /* Derived, used only where contrast requires it */
   --plum-ink: #111111;         /* text on bright buttons and video stages */
-  --orchid-ink: #665431;       /* readable cream accents and links on light */
+  --orchid-ink: #4B0877;       /* readable purple accents and links on light */
   --on-dark: #FFFFFF;          /* text on plum bars and video overlays */
   --on-dark-muted: var(--light-orchid);  /* supporting text on plum (6.2:1) */
   --line: rgba(var(--plum-rgb), 0.12);
@@ -178,14 +178,14 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
 .btn .icon { width: 1.15em; height: 1.15em; transition: transform 300ms var(--ease); }
 .btn:hover .icon:last-child { transform: translateX(3px); }
 .btn:hover .icon:first-child:not(:last-child) { transform: none; }
-.btn-primary { --btn-bg: var(--orchid); --btn-fg: #111111; --btn-bd: transparent; }
-.btn-primary:hover { --btn-bg: #E3D9B9; --btn-bd: transparent; transform: translateY(-2px); box-shadow: 0 10px 28px -10px rgba(var(--orchid-rgb), 0.5); }
-.btn-primary:active { --btn-bg: #D1C59E; transform: translateY(0) scale(0.98); box-shadow: 0 3px 10px -5px rgba(var(--orchid-rgb), 0.48); }
+.btn-primary { --btn-bg: var(--orchid); --btn-fg: #FFFFFF; --btn-bd: transparent; }
+.btn-primary:hover { --btn-bg: #7800DB; --btn-bd: transparent; transform: translateY(-2px); box-shadow: 0 10px 28px -10px rgba(var(--orchid-rgb), 0.5); }
+.btn-primary:active { --btn-bg: #6200B8; transform: translateY(0) scale(0.98); box-shadow: 0 3px 10px -5px rgba(var(--orchid-rgb), 0.48); }
 .btn-ghost { --btn-bd: var(--line-strong); }
 .theme-light .btn-ghost { --btn-bd: rgba(var(--plum-rgb), 0.2); }
 .btn-ghost:hover { --btn-bd: var(--fg, var(--plum)); }
 .btn-outline { --btn-bd: var(--orchid); }
-.btn-outline:hover { --btn-bg: var(--orchid); --btn-fg: #111111; }
+.btn-outline:hover { --btn-bg: var(--orchid); --btn-fg: #FFFFFF; }
 .btn-sm { min-height: 40px; padding: 8px 18px; font-size: 0.875rem; }
 .btn-lg { min-height: 56px; padding: 15px 28px; font-size: 1rem; }
 .btn-block { width: 100%; }
@@ -414,7 +414,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
 .compare { margin-bottom: clamp(40px, 5vw, 64px); }
 .compare-stage {
   position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden;
-  background: #FFFDF8; border: 1px solid rgba(var(--orchid-rgb), 0.55); user-select: none; -webkit-user-select: none;
+  background: #FEFBFF; border: 1px solid rgba(var(--orchid-rgb), 0.4); user-select: none; -webkit-user-select: none;
   box-shadow: 0 30px 70px -38px rgba(var(--orchid-rgb), 0.38);
   transform: scale(var(--scroll-scale, 0.9925)); transform-origin: center;
   transition: box-shadow 300ms var(--ease), border-color 300ms var(--ease);
@@ -440,7 +440,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
 }
 .ph-raw-phone::after { content: ""; position: absolute; inset: 0; opacity: 0.25; background-image: radial-gradient(rgba(255,255,255,0.5) 1px, transparent 1px); background-size: 3px 3px; mix-blend-mode: overlay; }
 .ph-raw-phone .sr-person { width: 84%; }
-.ph-final { background: radial-gradient(120% 90% at 75% 30%, #FCF8EB 0%, #F6ECCF 58%, #8A7446 100%); }
+.ph-final { background: radial-gradient(120% 90% at 75% 30%, #F4E9FF 0%, #8C00FF 58%, #430078 100%); }
 .ph-final-frame { position: absolute; inset: 0; }
 .ph-caption {
   position: absolute; left: 6%; top: 30%; max-width: 38%;
@@ -457,7 +457,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
   background: rgba(var(--plum-rgb), 0.78); border: 1px solid var(--line-on-dark-strong);
 }
 .tag-before { left: 14px; color: #4B5563; background: rgba(255,255,255,0.9); border-color: rgba(17,17,17,0.12); }
-.tag-after { right: 14px; color: #111111; background: rgba(246,236,207,0.96); border-color: rgba(255,255,255,0.72); }
+.tag-after { right: 14px; color: #FFFFFF; background: #8C00FF; border-color: rgba(255,255,255,0.72); }
 
 .compare-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); z-index: 5; width: 0; pointer-events: none; }
 .compare-handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--orchid); box-shadow: 0 0 12px rgba(var(--orchid-rgb),0.7); }
@@ -505,7 +505,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
 .ba-list.before { background: linear-gradient(145deg, #F4F5F7, #ECEFF2); border-color: #E1E5EA; }
 .ba-list.before h3 { color: #707070; }
 .ba-list.after h3 { color: var(--orchid-ink); }
-.ba-list.after { background: linear-gradient(145deg, #FFFFFF, #FCF8EB); border-color: rgba(var(--orchid-rgb), 0.7); box-shadow: 0 14px 32px -24px rgba(var(--orchid-rgb), 0.65); }
+.ba-list.after { background: linear-gradient(145deg, #FFFFFF, #F4E9FF); border-color: rgba(var(--orchid-rgb), 0.45); box-shadow: 0 14px 32px -24px rgba(var(--orchid-rgb), 0.4); }
 .ba-list ul { display: grid; gap: 12px; }
 .ba-list li { display: flex; align-items: center; gap: 12px; }
 .ba-list.before li { color: #777777; }
