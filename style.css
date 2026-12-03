@@ -814,27 +814,28 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
 .site-footer .footer-bottom .legal a:not(.btn) { color: var(--orchid-ink); font-weight: 700; }
 .legal a:hover { color: var(--orchid-ink); }
 .legal a[aria-disabled="true"] { cursor: default; }
+@media (min-width: 961px) { .footer-brand .brand { margin-top: clamp(40px, 2.6vw, 50px); } }
 
 /* ---------- 19b. Legal pages ---------- */
-.legal { --fg: var(--on-dark); --accent-sm: var(--light-orchid); padding: calc(var(--header-h) + clamp(48px, 7vw, 88px)) 0 clamp(64px, 8vw, 112px); }
-.legal-container { max-width: 800px; }
-.legal h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 1.5rem + 2.4vw, 3.4rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.025em; margin-bottom: 12px; }
-.legal-meta { color: var(--on-dark-muted); font-size: var(--fs-small); margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1px solid var(--line-on-dark); }
-.legal-intro { font-size: var(--fs-lead); color: var(--on-dark) !important; }
-.legal h2 { font-family: var(--font-display); font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.65rem); font-weight: 600; letter-spacing: -0.01em; margin: 48px 0 14px; }
-.legal p, .legal li { color: rgba(var(--on-dark-rgb), 0.82); }
-.legal p + p, .legal ul + p { margin-top: 14px; }
-.legal ul { margin-top: 12px; display: grid; gap: 8px; }
-.legal li { position: relative; padding-left: 22px; }
-.legal li::before { content: ""; position: absolute; left: 4px; top: 0.7em; width: 6px; height: 6px; border-radius: 50%; background: var(--lavender); }
-.legal a:not(.btn) { color: var(--light-orchid); text-decoration: underline; text-underline-offset: 3px; }
-.legal-contact { margin-top: 18px; padding: 22px 24px; border-radius: var(--radius); background: var(--pale-lavender); border: 1px solid var(--line-strong); display: grid; gap: 6px; }
-.legal-contact p + p { margin-top: 0; }
-.legal-contact strong { color: var(--on-dark); font-weight: 600; }
-.legal-footer { padding-top: 0; }
+main.legal { --fg: var(--on-dark); --accent-sm: var(--light-orchid); padding: calc(var(--header-h) + clamp(48px, 7vw, 88px)) 0 clamp(64px, 8vw, 112px); }
+main.legal .legal-container { max-width: 800px; }
+main.legal h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 1.5rem + 2.4vw, 3.4rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.025em; margin-bottom: 12px; }
+main.legal .legal-meta { color: var(--on-dark-muted); font-size: var(--fs-small); margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1px solid var(--line-on-dark); }
+main.legal .legal-intro { font-size: var(--fs-lead); color: var(--on-dark) !important; }
+main.legal h2 { font-family: var(--font-display); font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.65rem); font-weight: 600; letter-spacing: -0.01em; margin: 48px 0 14px; }
+main.legal p, main.legal li { color: rgba(var(--on-dark-rgb), 0.82); }
+main.legal p + p, main.legal ul + p { margin-top: 14px; }
+main.legal ul { margin-top: 12px; display: grid; gap: 8px; }
+main.legal li { position: relative; padding-left: 22px; }
+main.legal li::before { content: ""; position: absolute; left: 4px; top: 0.7em; width: 6px; height: 6px; border-radius: 50%; background: var(--lavender); }
+main.legal a:not(.btn) { color: var(--light-orchid); text-decoration: underline; text-underline-offset: 3px; }
+main.legal .legal-contact { margin-top: 18px; padding: 22px 24px; border-radius: var(--radius); background: var(--pale-lavender); border: 1px solid var(--line-strong); display: grid; gap: 6px; }
+main.legal .legal-contact p + p { margin-top: 0; }
+main.legal .legal-contact strong { color: var(--on-dark); font-weight: 600; }
+main.legal .legal-footer { padding-top: 0; }
 body.legal-body { padding-bottom: 0; }
 .legal-links { display: flex; gap: 20px; flex-wrap: wrap; }
-.legal-links a:hover, .legal-links a[aria-current="page"] { color: var(--on-dark); }
+main.legal .legal-links a:hover, main.legal .legal-links a[aria-current="page"] { color: var(--on-dark); }
 /* Privacy page content: white theme (scoped to main.legal so the homepage footer's .legal list is unaffected) */
 body.legal-body { background: var(--soft-white); }
 main.legal { --fg: var(--plum); --accent-sm: var(--orchid-ink); color: var(--fg); }
