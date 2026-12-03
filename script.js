@@ -449,8 +449,62 @@ function initCompare() {
   let view = 'split';
   let soundOn = false;
   let videos = null;
+  let scrollScrubEnabled = !prefersReducedMotion.matches;
+  let manualVideoPlayback = false;
+  let scrollFrame = 0;
 
   const setPos = p => compare.style.setProperty('--pos', `${p}%`);
+
+  function startManualVideoPlayback() {
+    if (!videos) return;
+    manualVideoPlayback = true;
+    Object.values(videos).forEach(video => {
+      video.loop = true;
+      video.play().catch(() => {});
+    });
+  }
+
+  function syncScrollProgress() {
+    if (!scrollScrubEnabled) return;
+    const stageRect = stage.getBoundingClientRect();
+    const viewport = window.innerHeight || document.documentElement.clientHeight;
+    const progress = Math.min(1, Math.max(0, (viewport - stageRect.top) / (viewport * 0.8)));
+    const rawVisible = Math.round((1 - progress) * 100);
+    view = 'split';
+    compare.dataset.view = 'split';
+    compare.dataset.scrollProgress = progress.toFixed(3);
+    stage.style.setProperty('--scroll-progress', progress.toFixed(3));
+    stage.style.setProperty('--scroll-scale', (0.985 + progress * 0.015).toFixed(4));
+    setPos(rawVisible);
+    range.value = String(rawVisible);
+    range.setAttribute('aria-valuetext', `${100 - rawVisible}% finished video visible`);
+    viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.compareView === 'split')));
+    if (videos) {
+      Object.values(videos).forEach(video => {
+        video.pause();
+        if (Number.isFinite(video.duration) && video.readyState >= 1) {
+          const targetTime = progress * Math.max(0, video.duration - 0.05);
+          if (Math.abs(video.currentTime - targetTime) > 0.06) {
+            try { video.currentTime = targetTime; } catch (_) {}
+          }
+        }
+      });
+    }
+  }
+
+  function queueScrollSync() {
+    if (!scrollScrubEnabled || scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      syncScrollProgress();
+    });
+  }
+
+  if (scrollScrubEnabled) {
+    window.addEventListener('scroll', queueScrollSync, { passive: true });
+    window.addEventListener('resize', queueScrollSync, { passive: true });
+    queueScrollSync();
+  }
 
   function setView(next, animate = true) {
     if (mqMobile.matches && next === 'split') next = 'final';
@@ -469,16 +523,20 @@ function initCompare() {
   }
 
   range.addEventListener('input', () => {
+    scrollScrubEnabled = false;
+    startManualVideoPlayback();
     if (view !== 'split') { view = 'split'; compare.dataset.view = 'split'; viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.compareView === 'split'))); }
     compare.classList.remove('is-animating');
     setPos(Number(range.value));
     range.setAttribute('aria-valuetext', `${100 - Number(range.value)}% finished video visible`);
   });
-  viewBtns.forEach(b => b.addEventListener('click', () => setView(b.dataset.compareView)));
+  viewBtns.forEach(b => b.addEventListener('click', () => { scrollScrubEnabled = false; startManualVideoPlayback(); setView(b.dataset.compareView); }));
 
   // On mobile, tapping the stage flips between raw and final
   stage.addEventListener('click', e => {
     if (!mqMobile.matches || e.target.closest('button')) return;
+    scrollScrubEnabled = false;
+    startManualVideoPlayback();
     setView(view === 'raw' ? 'final' : 'raw');
   });
   mqMobile.addEventListener('change', () => setView(mqMobile.matches ? 'final' : 'split', false));
@@ -487,11 +545,11 @@ function initCompare() {
   // Real videos (lazy: only load when the comparison scrolls into view)
   if (hasVideo) {
     note.textContent = isPlaceholder
-      ? 'Placeholder videos shown. Genuine Webchirpy before/after samples coming soon. Drag the handle or use Raw / Final to compare.'
-      : 'Drag the handle or use Raw / Final to compare. Sound is off by default.';
+      ? 'Placeholder videos shown. As the comparison enters view, scrolling reveals the finished story. Use the slider and Raw / Final controls to compare manually.'
+      : 'As the comparison enters view, scrolling reveals the finished story. Use the slider and Raw / Final controls to compare manually. Sound is off by default.';
     const make = (src, layer) => {
       const v = document.createElement('video');
-      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+      v.muted = true; v.loop = false; v.playsInline = true; v.preload = 'metadata';
       const poster = layer === 'raw' ? rawPoster : finalPoster;
       if (poster) v.poster = poster;
       v.dataset.src = src;
@@ -502,6 +560,7 @@ function initCompare() {
       return v;
     };
     videos = { raw: make(rawSrc, 'raw'), final: make(finalSrc, 'final') };
+    Object.values(videos).forEach(v => v.addEventListener('loadedmetadata', queueScrollSync, { once: true }));
     if (isPlaceholder) {
       const badge = document.createElement('span');
       badge.className = 'placeholder-badge compare-ph-badge';
@@ -517,7 +576,11 @@ function initCompare() {
     };
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) { load(); Object.values(videos).forEach(v => v.play().catch(() => {})); }
+        if (e.isIntersecting) {
+          load();
+          if (scrollScrubEnabled) queueScrollSync();
+          else if (manualVideoPlayback) startManualVideoPlayback();
+        }
         else Object.values(videos).forEach(v => v.pause());
       }, { threshold: 0.25 }).observe(stage);
     } else { load(); }
@@ -538,6 +601,8 @@ function initCompare() {
     soundOn = !soundOn;
     soundBtn.setAttribute('aria-pressed', String(soundOn));
     soundBtn.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
+    scrollScrubEnabled = false;
+    startManualVideoPlayback();
     applySound();
   });
   range.addEventListener('change', applySound);
