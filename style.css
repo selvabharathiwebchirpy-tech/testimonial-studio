@@ -799,7 +799,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
 .form-success p { color: var(--text-muted); }
 
 /* ---------- 19. Footer ---------- */
-.site-footer { background: var(--pale-lavender); color: var(--plum); padding-top: 24px; padding-bottom: clamp(48px, 4vw, 60px); border-top: 1px solid var(--line); }
+.site-footer { background: var(--pale-lavender); color: var(--plum); padding-top: 24px; padding-bottom: clamp(64px, 4vw, 76px); border-top: 1px solid var(--line); }
 .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; padding-bottom: 16px; }
 .footer-nav { display: grid; grid-template-columns: 1.35fr 0.65fr; align-content: start; gap: 20px; }
 .footer-brand { padding-top: 8px; }

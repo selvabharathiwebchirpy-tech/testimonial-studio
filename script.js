@@ -469,8 +469,8 @@ function initCompare() {
     if (!scrollScrubEnabled) return;
     const sectionRect = transformSection.getBoundingClientRect();
     const viewport = window.innerHeight || document.documentElement.clientHeight;
-    const startLine = viewport * 0.9;
-    const endLine = viewport * 0.35;
+    const startLine = viewport * 0.75;
+    const endLine = viewport * 0.15;
     const progress = Math.min(1, Math.max(0, (startLine - sectionRect.top) / (startLine - endLine)));
     const rawVisible = Math.round((1 - progress) * 100);
     view = 'split';
