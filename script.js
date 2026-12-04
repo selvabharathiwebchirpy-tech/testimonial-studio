@@ -439,7 +439,6 @@ function initCompare() {
   const compare = $('#compare');
   if (!compare) return;
   const stage = $('#compare-stage');
-  const transformSection = $('#transformation');
   const range = $('#compare-range');
   const viewBtns = $$('[data-compare-view]', compare);
   const soundBtn = $('#compare-sound');
@@ -453,6 +452,7 @@ function initCompare() {
   let scrollScrubEnabled = !prefersReducedMotion.matches;
   let manualVideoPlayback = false;
   let scrollFrame = 0;
+  let autoEntryRevealStarted = false;
 
   const setPos = p => compare.style.setProperty('--pos', `${p}%`);
 
@@ -467,11 +467,10 @@ function initCompare() {
 
   function syncScrollProgress() {
     if (!scrollScrubEnabled) return;
-    const sectionRect = transformSection.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
     const viewport = window.innerHeight || document.documentElement.clientHeight;
-    const startLine = viewport * 0.75;
-    const endLine = viewport * 0.15;
-    const progress = Math.min(1, Math.max(0, (startLine - sectionRect.top) / (startLine - endLine)));
+    const scrollSpan = viewport + stageRect.height;
+    const progress = Math.min(1, Math.max(0, (viewport - stageRect.top) / scrollSpan));
     const rawVisible = Math.round((1 - progress) * 100);
     view = 'split';
     compare.dataset.view = 'split';
@@ -525,7 +524,63 @@ function initCompare() {
     applySound();
   }
 
+  function revealOnEntry() {
+    if (autoEntryRevealStarted || mqMobile.matches) return;
+    autoEntryRevealStarted = true;
+    scrollScrubEnabled = false;
+    compare.classList.remove('is-animating');
+    view = 'split';
+    compare.dataset.view = 'split';
+    viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.compareView === 'split')));
+
+    const startPos = Number(range.value);
+    setPos(startPos);
+    range.setAttribute('aria-valuetext', `${100 - startPos}% finished video visible`);
+    if (prefersReducedMotion.matches) {
+      setPos(0);
+      range.value = '0';
+      range.setAttribute('aria-valuetext', '100% finished video visible');
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      compare.classList.add('is-entry-transition');
+      setPos(0);
+      range.value = '0';
+      range.setAttribute('aria-valuetext', '100% finished video visible');
+      compare.dataset.scrollProgress = '1.000';
+      stage.style.setProperty('--scroll-progress', '1');
+      stage.style.setProperty('--scroll-scale', '1');
+    });
+    setTimeout(() => compare.classList.remove('is-entry-transition'), 1900);
+  }
+
+  if ('IntersectionObserver' in window) {
+    const entryObserver = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        revealOnEntry();
+        entryObserver.disconnect();
+      }
+    }, { threshold: 0.25 });
+    entryObserver.observe(stage);
+  } else {
+    const checkEntry = () => {
+      const rect = stage.getBoundingClientRect();
+      const viewport = window.innerHeight || document.documentElement.clientHeight;
+      if (rect.top < viewport * 0.75 && rect.bottom > viewport * 0.25) {
+        window.removeEventListener('scroll', checkEntry);
+        window.removeEventListener('resize', checkEntry);
+        revealOnEntry();
+      }
+    };
+    window.addEventListener('scroll', checkEntry, { passive: true });
+    window.addEventListener('resize', checkEntry);
+    requestAnimationFrame(checkEntry);
+  }
+
   range.addEventListener('input', () => {
+    autoEntryRevealStarted = true;
+    compare.classList.remove('is-entry-transition');
     scrollScrubEnabled = false;
     startManualVideoPlayback();
     if (view !== 'split') { view = 'split'; compare.dataset.view = 'split'; viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.compareView === 'split'))); }
@@ -533,11 +588,13 @@ function initCompare() {
     setPos(Number(range.value));
     range.setAttribute('aria-valuetext', `${100 - Number(range.value)}% finished video visible`);
   });
-  viewBtns.forEach(b => b.addEventListener('click', () => { scrollScrubEnabled = false; startManualVideoPlayback(); setView(b.dataset.compareView); }));
+  viewBtns.forEach(b => b.addEventListener('click', () => { autoEntryRevealStarted = true; compare.classList.remove('is-entry-transition'); scrollScrubEnabled = false; startManualVideoPlayback(); setView(b.dataset.compareView); }));
 
   // On mobile, tapping the stage flips between raw and final
   stage.addEventListener('click', e => {
     if (!mqMobile.matches || e.target.closest('button')) return;
+    autoEntryRevealStarted = true;
+    compare.classList.remove('is-entry-transition');
     scrollScrubEnabled = false;
     startManualVideoPlayback();
     setView(view === 'raw' ? 'final' : 'raw');
@@ -547,9 +604,12 @@ function initCompare() {
 
   // Real videos (lazy: only load when the comparison scrolls into view)
   if (hasVideo) {
+    const revealGuidance = prefersReducedMotion.matches
+      ? 'Use the slider and Raw / Final controls to compare manually.'
+      : 'The finished story reveals automatically as the comparison enters view. Use the slider and Raw / Final controls to compare manually.';
     note.textContent = isPlaceholder
-      ? 'Placeholder videos shown. As the comparison enters view, scrolling reveals the finished story. Use the slider and Raw / Final controls to compare manually.'
-      : 'As the comparison enters view, scrolling reveals the finished story. Use the slider and Raw / Final controls to compare manually. Sound is off by default.';
+      ? `Placeholder videos shown. ${revealGuidance}`
+      : `${revealGuidance} Sound is off by default.`;
     const make = (src, layer) => {
       const v = document.createElement('video');
       v.muted = true; v.loop = false; v.playsInline = true; v.preload = 'metadata';
@@ -601,6 +661,8 @@ function initCompare() {
 
   soundBtn.addEventListener('click', () => {
     if (!hasVideo) { note.setAttribute('tabindex', '-1'); note.focus(); return; }
+    autoEntryRevealStarted = true;
+    compare.classList.remove('is-entry-transition');
     soundOn = !soundOn;
     soundBtn.setAttribute('aria-pressed', String(soundOn));
     soundBtn.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
