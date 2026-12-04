@@ -439,6 +439,7 @@ function initCompare() {
   const compare = $('#compare');
   if (!compare) return;
   const stage = $('#compare-stage');
+  const transformSection = $('#transformation');
   const range = $('#compare-range');
   const viewBtns = $$('[data-compare-view]', compare);
   const soundBtn = $('#compare-sound');
@@ -466,10 +467,11 @@ function initCompare() {
 
   function syncScrollProgress() {
     if (!scrollScrubEnabled) return;
-    const stageRect = stage.getBoundingClientRect();
+    const sectionRect = transformSection.getBoundingClientRect();
     const viewport = window.innerHeight || document.documentElement.clientHeight;
-    const scrollSpan = viewport + stageRect.height;
-    const progress = Math.min(1, Math.max(0, (viewport - stageRect.top) / scrollSpan));
+    const startLine = viewport * 0.9;
+    const endLine = viewport * 0.35;
+    const progress = Math.min(1, Math.max(0, (startLine - sectionRect.top) / (startLine - endLine)));
     const rawVisible = Math.round((1 - progress) * 100);
     view = 'split';
     compare.dataset.view = 'split';
