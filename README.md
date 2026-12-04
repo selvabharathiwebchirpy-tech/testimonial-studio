@@ -17,7 +17,7 @@ webchirpy-testimonial-studio/
     │   ├── webchirpy-logo.png            Official logo (cropped, transparent)
     │   ├── webchirpy-mark.png            Logo mark only
     │   ├── og-image.jpg                  1200×630 social sharing image
-    │   ├── industry-*.webp               6 PHOTO PLACEHOLDER images (960×540)
+    │   ├── industry-*.webp               6 audience category photos
     │   └── *-poster.webp                 Posters for the showreel and before/after videos
     ├── videos/                           PLACEHOLDER videos (labelled in-frame)
     │   ├── showreel-placeholder.mp4      12 s, 1920×1080, Watch Showreel modal
