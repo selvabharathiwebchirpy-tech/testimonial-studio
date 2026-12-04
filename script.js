@@ -449,10 +449,12 @@ function initCompare() {
   let view = 'split';
   let soundOn = false;
   let videos = null;
-  let scrollScrubEnabled = !prefersReducedMotion.matches;
   let manualVideoPlayback = false;
-  let scrollFrame = 0;
-  let autoEntryRevealStarted = false;
+  let revealTimer = null;
+  let revealStarted = false;
+  let comparisonInteracted = false;
+  let stageVisible = false;
+  let entryObserver = null;
 
   const setPos = p => compare.style.setProperty('--pos', `${p}%`);
 
@@ -465,58 +467,60 @@ function initCompare() {
     });
   }
 
-  function syncScrollProgress() {
-    if (!scrollScrubEnabled) return;
-    const stageRect = stage.getBoundingClientRect();
-    const viewport = window.innerHeight || document.documentElement.clientHeight;
-    const scrollSpan = viewport + stageRect.height;
-    const progress = Math.min(1, Math.max(0, (viewport - stageRect.top) / scrollSpan));
-    const rawVisible = Math.round((1 - progress) * 100);
+  function cancelEntryReveal() {
+    comparisonInteracted = true;
+    clearTimeout(revealTimer);
+    revealTimer = null;
+    if (entryObserver) entryObserver.disconnect();
+    compare.classList.remove('is-entry-transition');
+  }
+
+  function revealAfterEntryDelay() {
+    if (revealStarted || comparisonInteracted) return;
+    revealStarted = true;
     view = 'split';
     compare.dataset.view = 'split';
-    compare.dataset.scrollProgress = progress.toFixed(3);
-    stage.style.setProperty('--scroll-progress', progress.toFixed(3));
-    stage.style.setProperty('--scroll-scale', (0.985 + progress * 0.015).toFixed(4));
-    setPos(rawVisible);
-    range.value = String(rawVisible);
-    range.setAttribute('aria-valuetext', `${100 - rawVisible}% finished video visible`);
     viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.compareView === 'split')));
-    if (videos) {
-      Object.values(videos).forEach(video => {
-        video.pause();
-        if (Number.isFinite(video.duration) && video.readyState >= 1) {
-          const targetTime = progress * Math.max(0, video.duration - 0.05);
-          if (Math.abs(video.currentTime - targetTime) > 0.06) {
-            try { video.currentTime = targetTime; } catch (_) {}
-          }
-        }
-      });
+    setPos(Number(range.value));
+
+    const finishReveal = () => {
+      setPos(0);
+      range.value = '0';
+      range.setAttribute('aria-valuetext', '100% finished video visible');
+    };
+    if (prefersReducedMotion.matches) {
+      finishReveal();
+      return;
     }
-  }
 
-  function queueScrollSync() {
-    if (!scrollScrubEnabled || scrollFrame) return;
-    scrollFrame = requestAnimationFrame(() => {
-      scrollFrame = 0;
-      syncScrollProgress();
+    requestAnimationFrame(() => {
+      compare.classList.add('is-entry-transition');
+      finishReveal();
     });
+    setTimeout(() => compare.classList.remove('is-entry-transition'), 1900);
+    if (videos) Object.values(videos).forEach(video => video.play().catch(() => {}));
   }
 
-  if (scrollScrubEnabled) {
-    window.addEventListener('scroll', queueScrollSync, { passive: true });
-    window.addEventListener('resize', queueScrollSync, { passive: true });
-    queueScrollSync();
+  if ('IntersectionObserver' in window) {
+    entryObserver = new IntersectionObserver(([entry]) => {
+      stageVisible = entry.isIntersecting;
+      if (stageVisible && !revealStarted && !comparisonInteracted && revealTimer === null) {
+        revealTimer = setTimeout(() => {
+          revealTimer = null;
+          if (stageVisible) revealAfterEntryDelay();
+        }, 2000);
+      } else if (!stageVisible && revealTimer !== null) {
+        clearTimeout(revealTimer);
+        revealTimer = null;
+      }
+    }, { threshold: 0.25 });
+    entryObserver.observe(stage);
   }
 
-  function setView(next, animate = true) {
+  function setView(next) {
     if (mqMobile.matches && next === 'split') next = 'final';
     view = next;
     compare.dataset.view = next;
-    if (animate && !prefersReducedMotion.matches) {
-      compare.classList.add('is-animating');
-      clearTimeout(setView.t);
-      setView.t = setTimeout(() => compare.classList.remove('is-animating'), 650);
-    }
     if (next === 'raw') setPos(100);
     else if (next === 'final') setPos(0);
     else setPos(Number(range.value));
@@ -524,89 +528,28 @@ function initCompare() {
     applySound();
   }
 
-  function revealOnEntry() {
-    if (autoEntryRevealStarted || mqMobile.matches) return;
-    autoEntryRevealStarted = true;
-    scrollScrubEnabled = false;
-    compare.classList.remove('is-animating');
-    view = 'split';
-    compare.dataset.view = 'split';
-    viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.compareView === 'split')));
-
-    const startPos = Number(range.value);
-    setPos(startPos);
-    range.setAttribute('aria-valuetext', `${100 - startPos}% finished video visible`);
-    if (prefersReducedMotion.matches) {
-      setPos(0);
-      range.value = '0';
-      range.setAttribute('aria-valuetext', '100% finished video visible');
-      return;
-    }
-
-    requestAnimationFrame(() => {
-      compare.classList.add('is-entry-transition');
-      setPos(0);
-      range.value = '0';
-      range.setAttribute('aria-valuetext', '100% finished video visible');
-      compare.dataset.scrollProgress = '1.000';
-      stage.style.setProperty('--scroll-progress', '1');
-      stage.style.setProperty('--scroll-scale', '1');
-    });
-    setTimeout(() => compare.classList.remove('is-entry-transition'), 1900);
-  }
-
-  if ('IntersectionObserver' in window) {
-    const entryObserver = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        revealOnEntry();
-        entryObserver.disconnect();
-      }
-    }, { threshold: 0.25 });
-    entryObserver.observe(stage);
-  } else {
-    const checkEntry = () => {
-      const rect = stage.getBoundingClientRect();
-      const viewport = window.innerHeight || document.documentElement.clientHeight;
-      if (rect.top < viewport * 0.75 && rect.bottom > viewport * 0.25) {
-        window.removeEventListener('scroll', checkEntry);
-        window.removeEventListener('resize', checkEntry);
-        revealOnEntry();
-      }
-    };
-    window.addEventListener('scroll', checkEntry, { passive: true });
-    window.addEventListener('resize', checkEntry);
-    requestAnimationFrame(checkEntry);
-  }
-
   range.addEventListener('input', () => {
-    autoEntryRevealStarted = true;
-    compare.classList.remove('is-entry-transition');
-    scrollScrubEnabled = false;
+    cancelEntryReveal();
     startManualVideoPlayback();
     if (view !== 'split') { view = 'split'; compare.dataset.view = 'split'; viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.compareView === 'split'))); }
-    compare.classList.remove('is-animating');
     setPos(Number(range.value));
     range.setAttribute('aria-valuetext', `${100 - Number(range.value)}% finished video visible`);
   });
-  viewBtns.forEach(b => b.addEventListener('click', () => { autoEntryRevealStarted = true; compare.classList.remove('is-entry-transition'); scrollScrubEnabled = false; startManualVideoPlayback(); setView(b.dataset.compareView); }));
+  viewBtns.forEach(b => b.addEventListener('click', () => { cancelEntryReveal(); startManualVideoPlayback(); setView(b.dataset.compareView); }));
 
   // On mobile, tapping the stage flips between raw and final
   stage.addEventListener('click', e => {
     if (!mqMobile.matches || e.target.closest('button')) return;
-    autoEntryRevealStarted = true;
-    compare.classList.remove('is-entry-transition');
-    scrollScrubEnabled = false;
+    cancelEntryReveal();
     startManualVideoPlayback();
     setView(view === 'raw' ? 'final' : 'raw');
   });
-  mqMobile.addEventListener('change', () => setView(mqMobile.matches ? 'final' : 'split', false));
-  setView(mqMobile.matches ? 'final' : 'split', false);
+  mqMobile.addEventListener('change', () => setView(mqMobile.matches ? 'final' : 'split'));
+  setView(mqMobile.matches ? 'final' : 'split');
 
   // Real videos (lazy: only load when the comparison scrolls into view)
   if (hasVideo) {
-    const revealGuidance = prefersReducedMotion.matches
-      ? 'Use the slider and Raw / Final controls to compare manually.'
-      : 'The finished story reveals automatically as the comparison enters view. Use the slider and Raw / Final controls to compare manually.';
+    const revealGuidance = 'The before/after reveal starts two seconds after this comparison enters view. Use the slider and Raw / Final controls to compare manually.';
     note.textContent = isPlaceholder
       ? `Placeholder videos shown. ${revealGuidance}`
       : `${revealGuidance} Sound is off by default.`;
@@ -623,7 +566,6 @@ function initCompare() {
       return v;
     };
     videos = { raw: make(rawSrc, 'raw'), final: make(finalSrc, 'final') };
-    Object.values(videos).forEach(v => v.addEventListener('loadedmetadata', queueScrollSync, { once: true }));
     if (isPlaceholder) {
       const badge = document.createElement('span');
       badge.className = 'placeholder-badge compare-ph-badge';
@@ -641,8 +583,7 @@ function initCompare() {
       new IntersectionObserver(([e]) => {
         if (e.isIntersecting) {
           load();
-          if (scrollScrubEnabled) queueScrollSync();
-          else if (manualVideoPlayback) startManualVideoPlayback();
+          if (manualVideoPlayback) startManualVideoPlayback();
         }
         else Object.values(videos).forEach(v => v.pause());
       }, { threshold: 0.25 }).observe(stage);
@@ -661,12 +602,10 @@ function initCompare() {
 
   soundBtn.addEventListener('click', () => {
     if (!hasVideo) { note.setAttribute('tabindex', '-1'); note.focus(); return; }
-    autoEntryRevealStarted = true;
-    compare.classList.remove('is-entry-transition');
+    cancelEntryReveal();
     soundOn = !soundOn;
     soundBtn.setAttribute('aria-pressed', String(soundOn));
     soundBtn.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
-    scrollScrubEnabled = false;
     startManualVideoPlayback();
     applySound();
   });
