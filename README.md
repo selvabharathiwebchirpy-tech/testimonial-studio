@@ -41,7 +41,6 @@ You can also open `index.html` directly in a browser.
 
 | Key | Current value |
 |---|---|
-| `whatsappNumber` | `919385295862` ✅ |
 | `messages.*` | Approved prefilled messages ✅ |
 | `showreel` | Hero shows the animated CSS preview ("Showreel coming soon"). The modal plays `showreel-placeholder.mp4`. `isPlaceholder: true` |
 | `compare` | `compare-raw.mp4` / `compare-final.mp4` with posters. `isPlaceholder: true` |
@@ -85,7 +84,7 @@ Install GTM or GA4, then set `analytics.enabled: true` and `debug: false`. The p
 Headless Chrome at 360, 390, 768, 1024 and 1440px. 51 automated checks pass and there are no JS errors:
 - No horizontal overflow at any width.
 - 12 sections in order, single H1, title and OG image set.
-- All 13 WhatsApp CTAs go to `wa.me/919385295862` with the correct message.
+- WhatsApp CTAs open a prefilled message without a preset recipient; visitors choose a recipient in WhatsApp.
 - Logo, all 6 videos and all 11 images load at the expected dimensions.
 - Before/after Raw/Final/drag, sound follows the visible layer, and posters are present.
 - Portfolio and showreel modals play their placeholder videos; Escape, backdrop and focus return work.
@@ -97,7 +96,7 @@ Still to do: real iOS and Android devices, Lighthouse on the deployed URL, and a
 
 ## Launch checklist
 
-- [x] WhatsApp number set
+- [ ] Business WhatsApp number configured for direct routing (CTAs currently open without a preset recipient)
 - [x] Official logo, favicon and OG image
 - [x] FAQ answers approved
 - [ ] Form switched to `live` with a working endpoint (test lead reaches the CRM and the team is notified)

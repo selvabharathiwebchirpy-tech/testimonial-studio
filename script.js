@@ -7,9 +7,6 @@
    1. CONFIGURATION – edit this block only
    --------------------------------------------------------------------------- */
 const CONFIG = {
-  /* WhatsApp business number: country code + number, digits only, no "+". */
-  whatsappNumber: '919385295862',
-
   /* Legal pages. Leave empty until the page exists; the link then renders as inactive. */
   links: {
     privacy: 'privacy-policy.html',
@@ -151,15 +148,10 @@ function track(event, params = {}) {
    4. WhatsApp
    --------------------------------------------------------------------------- */
 function waUrl(message) {
-  const number = String(CONFIG.whatsappNumber || '').replace(/\D/g, '');
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
 function initWhatsApp() {
-  if (!CONFIG.whatsappNumber) {
-    console.warn('[Webchirpy] CONFIG.whatsappNumber is empty. Set the business WhatsApp number before launch.');
-  }
-
   $$('[data-wa]').forEach(el => {
     const key = el.dataset.wa;
     const message = CONFIG.messages[key] || CONFIG.messages.primary;
@@ -753,10 +745,10 @@ function initForm() {
     waLink.href = waUrl(buildWhatsAppSummary(data));
     if (stored) {
       $('#success-title').textContent = `Thank you, ${data.name.split(' ')[0]}.`;
-      $('#success-text').textContent = "We've received your enquiry and will reply on WhatsApp. If you'd like to start the conversation now, continue on WhatsApp below.";
+      $('#success-text').textContent = "We've received your enquiry. If you'd like to start a WhatsApp conversation, choose a recipient below.";
     } else {
       $('#success-title').textContent = 'Your enquiry is ready to send.';
-      $('#success-text').textContent = 'Tap below to send these details to our team on WhatsApp. Your message is already filled in, so just press send.';
+      $('#success-text').textContent = 'Tap below to open WhatsApp with these details prefilled, then choose a recipient and send.';
     }
     form.hidden = true;
     success.hidden = false;
