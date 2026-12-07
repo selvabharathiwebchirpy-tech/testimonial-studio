@@ -279,7 +279,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
 /* Showreel component */
 .showreel { position: relative; }
 .hero-media { display: grid; place-items: center; }
-.hero-media .showreel { width: 100%; }
+.hero-media .showreel { width: 100%; transform: translateY(-18px); }
 .showreel-placeholder, .showreel-video-wrap {
   position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden;
   background: var(--plum-ink); border: 1px solid var(--line-on-dark-strong);
@@ -533,8 +533,9 @@ video:fullscreen, video:-webkit-full-screen {
 .portfolio-card { display: flex; }
 .portfolio-btn {
   display: flex; flex-direction: column; width: 100%; text-align: left;
-  border-radius: var(--radius); overflow: hidden; background: var(--white); border: 1px solid var(--line);
-  transition: border-color 400ms var(--ease), transform 400ms var(--ease);
+  border-radius: var(--radius); overflow: hidden; background: var(--white); border: 1px solid rgba(var(--orchid-rgb), 0.48);
+  box-shadow: 0 0 0 1px rgba(var(--orchid-rgb), 0.12);
+  transition: border-color 400ms var(--ease), box-shadow 400ms var(--ease), transform 400ms var(--ease);
 }
 .portfolio-btn:hover, .portfolio-btn:focus-visible, .portfolio-btn:active {
   border-color: var(--orchid-ink); box-shadow: 0 0 0 2px rgba(var(--orchid-rgb), 0.32), 0 14px 32px -20px rgba(var(--orchid-rgb), 0.55);
