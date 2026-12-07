@@ -536,7 +536,10 @@ video:fullscreen, video:-webkit-full-screen {
   border-radius: var(--radius); overflow: hidden; background: var(--white); border: 1px solid var(--line);
   transition: border-color 400ms var(--ease), transform 400ms var(--ease);
 }
-.portfolio-btn:hover { border-color: var(--line-strong); transform: translateY(-4px); }
+.portfolio-btn:hover, .portfolio-btn:focus-visible, .portfolio-btn:active {
+  border-color: var(--orchid-ink); box-shadow: 0 0 0 2px rgba(var(--orchid-rgb), 0.32), 0 14px 32px -20px rgba(var(--orchid-rgb), 0.55);
+  transform: translateY(-3px);
+}
 .portfolio-thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--plum-ink); }
 .portfolio-thumb img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.001); transition: transform 1400ms var(--ease); }
 .portfolio-btn:hover .portfolio-thumb img { transform: scale(1.05); }
