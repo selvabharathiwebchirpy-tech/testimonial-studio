@@ -494,7 +494,7 @@ video:fullscreen, video:-webkit-full-screen {
 .seg-btn[aria-pressed="true"] { background: var(--plum); color: var(--white); }
 .seg-btn:hover:not([aria-pressed="true"]) { color: var(--plum); }
 .compare-tools { display: flex; gap: 8px; }
-.compare-stage .compare-tools { position: absolute; top: 14px; right: 14px; z-index: 8; }
+.compare-stage .compare-tools { position: absolute; top: 56px; right: 14px; z-index: 8; }
 .compare-stage .icon-btn { color: #FFFFFF; background: rgba(20, 20, 24, 0.72); border-color: rgba(255, 255, 255, 0.62); backdrop-filter: blur(8px); }
 .compare-stage .icon-btn:hover { background: rgba(20, 20, 24, 0.9); border-color: #FFFFFF; }
 .icon-btn {
@@ -976,6 +976,7 @@ main.legal .legal-contact strong { color: var(--plum); }
   .compare-range, .compare-handle { display: none; }
   .seg-btn[data-compare-view="split"] { display: none; }
   .compare-tag { top: 10px; font-size: 0.65rem; }
+  .compare-stage .compare-tools { top: 48px; right: 10px; }
   .placeholder-badge { font-size: 0.6rem; padding: 6px 10px; }
   .compare-placeholder .placeholder-badge { bottom: 10px; }
   .ph-raw .placeholder-badge, .ph-final .placeholder-badge { left: 10px; right: auto; }
