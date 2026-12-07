@@ -292,7 +292,7 @@
           </div>
         </div>
 
-        <!-- Before / After comparison. Placeholders until CONFIG.compare.rawSrc / finalSrc are set. -->
+        <!-- Before / After comparison uses the APCO raw and finished testimonial videos. -->
         <div class="compare reveal" id="compare" style="--pos:50%">
           <div class="compare-stage" id="compare-stage">
             <div class="compare-layer compare-raw" data-layer="raw">
@@ -319,14 +319,6 @@
             <div class="compare-handle" aria-hidden="true"><span><svg class="icon"><use href="#i-arrow"/></svg></span></div>
             <label class="visually-hidden" for="compare-range">Drag to compare the raw clip with the finished video</label>
             <input type="range" id="compare-range" class="compare-range" min="0" max="100" value="50" step="1">
-          </div>
-
-          <div class="compare-controls">
-            <div class="segmented" role="group" aria-label="Show raw or final version">
-              <button type="button" class="seg-btn" data-compare-view="raw" aria-pressed="false">Raw</button>
-              <button type="button" class="seg-btn" data-compare-view="split" aria-pressed="true">Compare</button>
-              <button type="button" class="seg-btn" data-compare-view="final" aria-pressed="false">Final</button>
-            </div>
             <div class="compare-tools">
               <button type="button" class="icon-btn" id="compare-sound" aria-pressed="false" aria-label="Turn sound on">
                 <svg class="icon i-off" aria-hidden="true"><use href="#i-sound-off"/></svg>
@@ -335,6 +327,14 @@
               <button type="button" class="icon-btn" id="compare-fullscreen" aria-label="View comparison fullscreen">
                 <svg class="icon" aria-hidden="true"><use href="#i-fullscreen"/></svg>
               </button>
+            </div>
+          </div>
+
+          <div class="compare-controls">
+            <div class="segmented" role="group" aria-label="Show raw or final version">
+              <button type="button" class="seg-btn" data-compare-view="raw" aria-pressed="false">Raw</button>
+              <button type="button" class="seg-btn" data-compare-view="split" aria-pressed="true">Compare</button>
+              <button type="button" class="seg-btn" data-compare-view="final" aria-pressed="false">Final</button>
             </div>
           </div>
           <p class="compare-note" id="compare-note">As the comparison enters view, scrolling reveals the finished story. Use the controls to compare manually. Sound works once real samples are added.</p>
@@ -384,12 +384,12 @@
           <li>Brand Experiences</li>
         </ul>
 
-        <!-- Portfolio cards are rendered from CONFIG.portfolio in script.js. This static markup is the no-JS fallback. -->
+        <!-- Portfolio cards are rendered from CONFIG.portfolio in script.js. -->
         <div class="portfolio-grid" id="portfolio-grid" role="list">
-          <p class="noscript-note">Sample videos coming soon.</p>
+          <p class="noscript-note">Enable JavaScript to browse the testimonial videos.</p>
         </div>
 
-        <p class="showcase-note reveal">Sample placeholders shown. Genuine Webchirpy samples will be published here as the portfolio grows. We never present demo videos as client projects.</p>
+        <p class="showcase-note reveal">Watch customer stories produced for ChinChex Pest Pros, GPA and Green Growth Asia Foundation.</p>
       </div>
     </section>
 

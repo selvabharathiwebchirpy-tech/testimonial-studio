@@ -48,39 +48,38 @@ const CONFIG = {
     isPlaceholder: false
   },
 
-  /* Portfolio cards. Currently labelled placeholder videos. For genuine samples: replace src,
-     thumbnail (WebP/AVIF, 1280×720), duration, and set isPlaceholder: false.
-     vertical: true for 9:16 videos (shown in a portrait player, never stretched). */
+  /* Portfolio cards. Source clips, thumbnails, durations, and display order. vertical: true
+     for 9:16 videos (shown in a portrait player, never stretched). */
   portfolio: [
     {
-      category: 'Customer Testimonials',
-      title: 'Customer appreciation story',
-      description: 'A short, warm customer story with captions and brand finishing.',
-      duration: 'Up to 2 min',
-      thumbnail: 'assets/thumbnails/sample-customer-testimonial.svg',
-      src: 'assets/videos/sample-customer-testimonial.mp4',
+      category: 'Customer Testimonial',
+      title: 'ChinChex Pest Pros',
+      description: 'A customer testimonial video for ChinChex Pest Pros.',
+      duration: '1:33',
+      thumbnail: 'assets/images/chinchex-pest-pros-thumbnail.webp',
+      src: 'assets/videos/chinchex-pest-pros-testimonial.mp4',
       vertical: false,
-      isPlaceholder: true
+      isPlaceholder: false
     },
     {
-      category: 'Student Success Stories',
-      title: 'Student achievement story',
-      description: 'Student photos and feedback brought together with animated typography.',
-      duration: 'Up to 2 min',
-      thumbnail: 'assets/thumbnails/sample-student-success.svg',
-      src: 'assets/videos/sample-student-success.mp4',
+      category: 'Customer Testimonial',
+      title: 'GPA Testimonial',
+      description: 'A customer testimonial video featuring GPA.',
+      duration: '2:29',
+      thumbnail: 'assets/images/gpa-testimonial-thumbnail.webp',
+      src: 'assets/videos/gpa-testimonial.mp4',
       vertical: false,
-      isPlaceholder: true
+      isPlaceholder: false
     },
     {
-      category: 'Client Success Stories',
-      title: 'Detailed client success story',
-      description: 'A structured, multi-clip success story with enhanced motion graphics.',
-      duration: 'Up to 5 min',
-      thumbnail: 'assets/thumbnails/sample-client-success.svg',
-      src: 'assets/videos/sample-client-success.mp4',
+      category: 'Customer Testimonial',
+      title: 'Bala Testimonial',
+      description: 'A customer testimonial video featuring Balamurugan of Green Growth Asia Foundation.',
+      duration: '1:00',
+      thumbnail: 'assets/images/bala-testimonial-thumbnail.webp',
+      src: 'assets/videos/bala-testimonial.mp4',
       vertical: false,
-      isPlaceholder: true
+      isPlaceholder: false
     }
   ],
 

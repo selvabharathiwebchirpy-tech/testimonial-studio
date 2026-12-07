@@ -494,6 +494,9 @@ video:fullscreen, video:-webkit-full-screen {
 .seg-btn[aria-pressed="true"] { background: var(--plum); color: var(--white); }
 .seg-btn:hover:not([aria-pressed="true"]) { color: var(--plum); }
 .compare-tools { display: flex; gap: 8px; }
+.compare-stage .compare-tools { position: absolute; top: 14px; right: 14px; z-index: 8; }
+.compare-stage .icon-btn { color: #FFFFFF; background: rgba(20, 20, 24, 0.72); border-color: rgba(255, 255, 255, 0.62); backdrop-filter: blur(8px); }
+.compare-stage .icon-btn:hover { background: rgba(20, 20, 24, 0.9); border-color: #FFFFFF; }
 .icon-btn {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
   background: var(--surface); border: 1px solid var(--line); color: var(--plum); transition: border-color 300ms, background-color 300ms;
