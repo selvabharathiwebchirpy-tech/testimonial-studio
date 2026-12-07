@@ -23,8 +23,7 @@ const CONFIG = {
     extended: "Hi Webchirpy! I'm interested in your 5-minute testimonial video package priced at ₹8,000.",
     agency: "Hi Webchirpy! I'm interested in exploring a white-label testimonial video production partnership for my agency.",
     pack5: "Hi Webchirpy! I'm interested in your 5-video pack (five 2-minute video credits) priced at ₹18,000.",
-    pack10: "Hi Webchirpy! I'm interested in your 10-video pack (ten 2-minute video credits) priced at ₹34,000.",
-    addon: "Hi Webchirpy! I'd like to know more about this add-on for a testimonial video: {addon}."
+    pack10: "Hi Webchirpy! I'm interested in your 10-video pack (ten 2-minute video credits) priced at ₹34,000."
   },
 
   /* Hero showreel.
@@ -175,15 +174,6 @@ function initWhatsApp() {
     });
   });
 
-  // Add-on interest buttons
-  $$('.addon-ask').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const addon = btn.dataset.addon;
-      track('add_on_interest', { add_on: addon, cta_placement: 'pricing_addons' });
-      track('whatsapp_click', { cta_placement: 'pricing_addons', wa_message: 'addon' });
-      window.open(waUrl(CONFIG.messages.addon.replace('{addon}', addon)), '_blank', 'noopener');
-    });
-  });
 }
 
 /* ---------------------------------------------------------------------------
