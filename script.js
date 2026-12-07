@@ -450,10 +450,13 @@ function initCompare() {
   let soundOn = false;
   let videos = null;
   let manualVideoPlayback = false;
-  let revealTimer = null;
+  let revealArmTimer = null;
   let revealStarted = false;
+  let revealInProgress = false;
+  let revealArmed = false;
   let comparisonInteracted = false;
   let stageVisible = false;
+  let touchStartY = null;
   let entryObserver = null;
 
   const setPos = p => compare.style.setProperty('--pos', `${p}%`);
@@ -469,15 +472,25 @@ function initCompare() {
 
   function cancelEntryReveal() {
     comparisonInteracted = true;
-    clearTimeout(revealTimer);
-    revealTimer = null;
+    clearTimeout(revealArmTimer);
+    revealArmTimer = null;
+    revealInProgress = false;
     if (entryObserver) entryObserver.disconnect();
     compare.classList.remove('is-entry-transition');
   }
 
-  function revealAfterEntryDelay() {
+  function armRevealAfterScroll() {
+    clearTimeout(revealArmTimer);
+    revealArmTimer = setTimeout(() => {
+      revealArmTimer = null;
+      if (stageVisible) revealArmed = true;
+    }, 180);
+  }
+
+  function startEntryReveal() {
     if (revealStarted || comparisonInteracted) return;
     revealStarted = true;
+    revealArmed = false;
     view = 'split';
     compare.dataset.view = 'split';
     viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.compareView === 'split')));
@@ -493,29 +506,67 @@ function initCompare() {
       return;
     }
 
+    revealInProgress = true;
     requestAnimationFrame(() => {
       compare.classList.add('is-entry-transition');
       finishReveal();
     });
-    setTimeout(() => compare.classList.remove('is-entry-transition'), 1900);
+    setTimeout(() => {
+      compare.classList.remove('is-entry-transition');
+      revealInProgress = false;
+    }, 1900);
     if (videos) Object.values(videos).forEach(video => video.play().catch(() => {}));
   }
 
   if ('IntersectionObserver' in window) {
     entryObserver = new IntersectionObserver(([entry]) => {
+      const wasVisible = stageVisible;
       stageVisible = entry.isIntersecting;
-      if (stageVisible && !revealStarted && !comparisonInteracted && revealTimer === null) {
-        revealTimer = setTimeout(() => {
-          revealTimer = null;
-          if (stageVisible) revealAfterEntryDelay();
-        }, 2000);
-      } else if (!stageVisible && revealTimer !== null) {
-        clearTimeout(revealTimer);
-        revealTimer = null;
+      if (stageVisible && !wasVisible && !revealStarted && !comparisonInteracted) {
+        revealArmed = false;
+        armRevealAfterScroll();
+      } else if (!stageVisible) {
+        revealArmed = false;
+        clearTimeout(revealArmTimer);
+        revealArmTimer = null;
       }
     }, { threshold: 0.25 });
     entryObserver.observe(stage);
   }
+
+  window.addEventListener('wheel', e => {
+    if (!stageVisible || comparisonInteracted || e.deltaY <= 0) return;
+    if (!revealStarted && !revealArmed) { armRevealAfterScroll(); return; }
+    if (!revealStarted) {
+      if (e.cancelable) e.preventDefault();
+      startEntryReveal();
+      return;
+    }
+    if (revealInProgress && e.cancelable) e.preventDefault();
+  }, { passive: false });
+
+  window.addEventListener('touchstart', e => {
+    touchStartY = e.touches.length ? e.touches[0].clientY : null;
+  }, { passive: true });
+  window.addEventListener('touchmove', e => {
+    if (!stageVisible || comparisonInteracted || touchStartY === null || !e.touches.length) return;
+    const nextY = e.touches[0].clientY;
+    const scrollDown = nextY < touchStartY;
+    touchStartY = nextY;
+    if (!scrollDown) return;
+    if (!revealStarted && !revealArmed) { armRevealAfterScroll(); return; }
+    if (!revealStarted) {
+      if (e.cancelable) e.preventDefault();
+      startEntryReveal();
+      return;
+    }
+    if (revealInProgress && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('touchend', () => {
+    touchStartY = null;
+    if (stageVisible && !revealStarted && !comparisonInteracted && !revealArmed) armRevealAfterScroll();
+  }, { passive: true });
+  window.addEventListener('touchcancel', () => { touchStartY = null; }, { passive: true });
 
   function setView(next) {
     if (mqMobile.matches && next === 'split') next = 'final';
@@ -549,7 +600,7 @@ function initCompare() {
 
   // Real videos (lazy: only load when the comparison scrolls into view)
   if (hasVideo) {
-    const revealGuidance = 'The before/after reveal starts two seconds after this comparison enters view. Use the slider and Raw / Final controls to compare manually.';
+    const revealGuidance = 'Scroll down again while the comparison is in view to reveal the finished video. Use the slider and Raw / Final controls to compare manually.';
     note.textContent = isPlaceholder
       ? `Placeholder videos shown. ${revealGuidance}`
       : `${revealGuidance} Sound is off by default.`;

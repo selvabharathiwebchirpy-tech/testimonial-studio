@@ -381,7 +381,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
 .mini-person::before { content: ""; position: absolute; top: 6%; left: 31%; width: 38%; aspect-ratio: 1; border-radius: 50%; background: var(--person); }
 .mini-person::after { content: ""; position: absolute; bottom: 0; left: 6%; right: 6%; height: 50%; border-radius: 48% 48% 0 0; background: var(--person); }
 .mini-wave { position: absolute; left: 8%; right: 8%; top: 12%; display: flex; align-items: center; justify-content: center; gap: 2px; height: 16px; }
-.mini-wave i { width: 3px; border-radius: 2px; background: var(--orchid-ink); height: 40%; animation: wave 1.2s ease-in-out infinite; }
+.mini-wave i { width: 3px; border-radius: 2px; background: #fff; height: 40%; animation: wave 1.2s ease-in-out infinite; }
 .mini-wave i:nth-child(2n) { animation-delay: -0.3s; } .mini-wave i:nth-child(3n) { animation-delay: -0.6s; } .mini-wave i:nth-child(4n) { animation-delay: -0.9s; }
 
 .mini-review { width: 78%; padding: 14px; border-radius: 10px; background: #fff; box-shadow: 0 6px 18px -10px rgba(0,0,0,0.3); display: grid; gap: 7px; }
