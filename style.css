@@ -278,6 +278,8 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
 
 /* Showreel component */
 .showreel { position: relative; }
+.hero-media { display: grid; place-items: center; }
+.hero-media .showreel { width: 100%; }
 .showreel-placeholder, .showreel-video-wrap {
   position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden;
   background: var(--plum-ink); border: 1px solid var(--line-on-dark-strong);
@@ -494,7 +496,7 @@ video:fullscreen, video:-webkit-full-screen {
 .seg-btn[aria-pressed="true"] { background: var(--plum); color: var(--white); }
 .seg-btn:hover:not([aria-pressed="true"]) { color: var(--plum); }
 .compare-tools { display: flex; gap: 8px; }
-.compare-stage .compare-tools { position: absolute; top: 56px; right: 14px; z-index: 8; }
+.compare-stage .compare-tools { position: absolute; top: 72px; right: 14px; z-index: 8; }
 .compare-stage .icon-btn { color: #FFFFFF; background: rgba(20, 20, 24, 0.72); border-color: rgba(255, 255, 255, 0.62); backdrop-filter: blur(8px); }
 .compare-stage .icon-btn:hover { background: rgba(20, 20, 24, 0.9); border-color: #FFFFFF; }
 .icon-btn {
@@ -928,7 +930,7 @@ main.legal .legal-contact strong { color: var(--plum); }
   .nav-drawer-cta { display: inline-flex; min-height: 56px; font-size: 1rem; }
 
   .hero-grid { grid-template-columns: 1fr; }
-  .hero-media { max-width: 720px; }
+  .hero-media { width: 100%; max-width: 720px; margin-inline: auto; }
   .split-head { grid-template-columns: 1fr; align-items: start; gap: 20px; }
   .problem-body { grid-template-columns: 1fr; }
   .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -976,7 +978,7 @@ main.legal .legal-contact strong { color: var(--plum); }
   .compare-range, .compare-handle { display: none; }
   .seg-btn[data-compare-view="split"] { display: none; }
   .compare-tag { top: 10px; font-size: 0.65rem; }
-  .compare-stage .compare-tools { top: 48px; right: 10px; }
+  .compare-stage .compare-tools { top: 60px; right: 10px; }
   .placeholder-badge { font-size: 0.6rem; padding: 6px 10px; }
   .compare-placeholder .placeholder-badge { bottom: 10px; }
   .ph-raw .placeholder-badge, .ph-final .placeholder-badge { left: 10px; right: auto; }
