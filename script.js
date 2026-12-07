@@ -32,20 +32,20 @@ const CONFIG = {
      fullSrc: longer cut with sound for the "Watch Showreel" modal.
      isPlaceholder: true keeps "placeholder" labelling in the UI; set false for genuine footage. */
   showreel: {
-    src: '',                                         // e.g. 'assets/videos/showreel-loop.mp4'
-    poster: 'assets/images/showreel-poster.webp',
-    fullSrc: 'assets/videos/showreel-placeholder.mp4',
-    isPlaceholder: true
+    src: 'assets/videos/testimonial-studio-showreel-60s.mp4',
+    poster: 'assets/images/testimonial-studio-showreel-poster.webp',
+    fullSrc: 'assets/videos/testimonial-studio-showreel-60s.mp4',
+    isPlaceholder: false
   },
 
-  /* Before/after comparison. Same length, 16:9, 1920×1080. Currently labelled placeholder videos:
-     replace the files (or paths) with genuine Webchirpy samples and set isPlaceholder: false. */
+  /* Before/after comparison. The supplied source clips have different lengths, so playback syncs
+     by normalized progress. The raw source is optimized to 720p for static hosting. */
   compare: {
-    rawSrc: 'assets/videos/compare-raw.mp4',
-    finalSrc: 'assets/videos/compare-final.mp4',
-    rawPoster: 'assets/images/compare-raw-poster.webp',
-    finalPoster: 'assets/images/compare-final-poster.webp',
-    isPlaceholder: true
+    rawSrc: 'assets/videos/apco-testimonial-raw.mp4',
+    finalSrc: 'assets/videos/apco-testimonial-final.mp4',
+    rawPoster: 'assets/images/apco-testimonial-raw-poster.webp',
+    finalPoster: 'assets/images/apco-testimonial-poster.webp',
+    isPlaceholder: false
   },
 
   /* Portfolio cards. Currently labelled placeholder videos. For genuine samples: replace src,
@@ -596,7 +596,7 @@ function initCompare() {
       : `${revealGuidance} Sound is off by default.`;
     const make = (src, layer) => {
       const v = document.createElement('video');
-      v.muted = true; v.loop = false; v.playsInline = true; v.preload = 'metadata';
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
       const poster = layer === 'raw' ? rawPoster : finalPoster;
       if (poster) v.poster = poster;
       v.dataset.src = src;
@@ -617,7 +617,10 @@ function initCompare() {
     const load = () => {
       Object.values(videos).forEach(v => { if (!v.src) { v.src = v.dataset.src; } });
       videos.raw.addEventListener('timeupdate', () => {
-        if (Math.abs(videos.final.currentTime - videos.raw.currentTime) > 0.3) videos.final.currentTime = videos.raw.currentTime;
+        if (videos.raw.duration && videos.final.duration) {
+          const finalTime = videos.raw.currentTime / videos.raw.duration * videos.final.duration;
+          if (Math.abs(videos.final.currentTime - finalTime) > 0.3) videos.final.currentTime = finalTime;
+        }
       });
     };
     if ('IntersectionObserver' in window) {
