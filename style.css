@@ -279,7 +279,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
 /* Showreel component */
 .showreel { position: relative; }
 .hero-media { display: grid; place-items: center; }
-.hero-media .showreel { width: 100%; transform: translateY(-18px); }
+.hero-media .showreel { width: 100%; transform: translateY(-72px); }
 .showreel-placeholder, .showreel-video-wrap {
   position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden;
   background: var(--plum-ink); border: 1px solid var(--line-on-dark-strong);
@@ -935,6 +935,7 @@ main.legal .legal-contact strong { color: var(--plum); }
 
   .hero-grid { grid-template-columns: 1fr; }
   .hero-media { width: 100%; max-width: 720px; margin-inline: auto; }
+  .hero-media .showreel { transform: none; }
   .split-head { grid-template-columns: 1fr; align-items: start; gap: 20px; }
   .problem-body { grid-template-columns: 1fr; }
   .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
