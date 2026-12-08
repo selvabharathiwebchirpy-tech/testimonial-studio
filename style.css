@@ -1009,11 +1009,14 @@ main.legal .legal-contact strong { color: var(--plum); }
   /* Process becomes a vertical timeline */
   .steps { grid-template-columns: 1fr; gap: 0; }
   .step { display: grid; grid-template-columns: 56px 1fr; gap: 20px; padding-bottom: 20px; }
-  .step-marker { flex-direction: column; margin: 0; align-items: center; }
+  /* Number sits at the top of its card; the line runs from the bottom of this circle
+     to the top of the next one (step padding-bottom = 20px). */
+  .step-marker { flex-direction: column; justify-content: flex-start; margin: 0; align-items: center; }
   .step-num { width: 56px; height: 56px; font-size: 1.05rem; }
   .step:not(:last-child) .step-marker::after {
-    left: 50%; right: auto; top: 56px; bottom: -48px; width: 2px; height: auto; transform-origin: top;
-    background: var(--gradient-primary); transform: scaleY(0);
+    left: calc(50% - 1px); right: auto; top: 56px; bottom: -20px; width: 2px; height: auto; border-radius: 2px;
+    transform-origin: top; background: linear-gradient(180deg, var(--orchid), var(--lavender)); transform: scaleY(0);
+    transition: transform 900ms var(--ease) 450ms;
   }
   .step.is-visible .step-marker::after { transform: scaleY(1); }
   .step-body { height: auto; }
