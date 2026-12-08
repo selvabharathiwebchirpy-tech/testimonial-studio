@@ -115,13 +115,13 @@
           <li><a href="#pricing">Pricing</a></li>
           <li><a href="#agencies">For Agencies</a></li>
         </ul>
-        <a href="#get-started" class="btn btn-primary btn-sm nav-drawer-cta" data-wa="primary" data-event="whatsapp_click" data-placement="nav_drawer">
-          <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Get Started on WhatsApp
+        <a href="#pricing" class="btn btn-primary btn-sm nav-drawer-cta" data-placement="nav_drawer">
+          See Plans and Pricing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
         </a>
       </nav>
 
       <div class="header-actions">
-        <a href="#get-started" class="btn btn-primary btn-sm" data-wa="primary" data-event="whatsapp_click" data-placement="nav">Get Started</a>
+        <a href="#pricing" class="btn btn-primary btn-sm header-cta" data-placement="nav">See Plans and Pricing</a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
           <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
           <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
@@ -144,14 +144,10 @@
           <p class="lead reveal">Turn raw customer videos, photos and feedback into beautifully crafted testimonial videos that help your business earn trust.</p>
 
           <div class="btn-row reveal">
-            <a href="#get-started" class="btn btn-primary btn-lg" data-wa="primary" data-event="hero_cta_click" data-placement="hero">
-              Create My Testimonial Video <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+            <a href="#pricing" class="btn btn-primary btn-lg" data-placement="hero">
+              See Plans and Pricing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
             </a>
-            <button type="button" class="btn btn-ghost btn-lg" data-showreel-open>
-              <span class="play-dot" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span> Watch Showreel
-            </button>
           </div>
-          <p class="micro reveal">Prefer not to chat yet? <a href="#enquiry" class="link-underline">Send a short enquiry form</a></p>
 
           <ul class="hero-highlights reveal" aria-label="Key details">
             <li><svg class="icon" aria-hidden="true"><use href="#i-rupee"/></svg><span><strong>Starting at ₹4,000</strong></span></li>
@@ -292,24 +288,26 @@
           </div>
         </div>
 
-        <!-- Before / After comparison uses the supplied YouTube raw and finished videos. -->
+        <!-- Before / After comparison: local APCO raw and finished videos (see CONFIG.compare in script.js). -->
         <div class="compare reveal" id="compare" style="--pos:50%">
           <div class="compare-stage" id="compare-stage">
-            <div class="compare-layer compare-raw" data-layer="raw">
-              <div class="compare-placeholder compare-poster" aria-hidden="true"></div>
-            </div>
-            <div class="compare-layer compare-final" data-layer="final">
-              <div class="compare-placeholder compare-poster" aria-hidden="true"></div>
-            </div>
+            <div class="compare-layer compare-raw" data-layer="raw"></div>
+            <div class="compare-layer compare-final" data-layer="final"></div>
 
             <span class="compare-tag tag-before" aria-hidden="true">Before · Raw</span>
             <span class="compare-tag tag-after" aria-hidden="true">After · Final</span>
+            <div class="compare-tools tools-left">
+              <button type="button" class="icon-btn sound-btn" id="compare-sound-raw" data-audio="raw" aria-pressed="false" aria-label="Turn on sound for the raw video">
+                <svg class="icon i-off" aria-hidden="true"><use href="#i-sound-off"/></svg>
+                <svg class="icon i-on" aria-hidden="true"><use href="#i-sound-on"/></svg>
+              </button>
+            </div>
 
             <div class="compare-handle" aria-hidden="true"><span><svg class="icon"><use href="#i-arrow"/></svg></span></div>
             <label class="visually-hidden" for="compare-range">Drag to compare the raw clip with the finished video</label>
             <input type="range" id="compare-range" class="compare-range" min="0" max="100" value="50" step="1">
-            <div class="compare-tools">
-              <button type="button" class="icon-btn" id="compare-sound" aria-pressed="false" aria-label="Turn sound on">
+            <div class="compare-tools tools-right">
+              <button type="button" class="icon-btn sound-btn" id="compare-sound-final" data-audio="final" aria-pressed="false" aria-label="Turn on sound for the finished video">
                 <svg class="icon i-off" aria-hidden="true"><use href="#i-sound-off"/></svg>
                 <svg class="icon i-on" aria-hidden="true"><use href="#i-sound-on"/></svg>
               </button>
@@ -467,8 +465,8 @@
 
         <div class="process-foot reveal">
           <p class="statement"><svg class="icon" aria-hidden="true"><use href="#i-camera-off"/></svg>No professional camera, studio or production crew required.</p>
-          <a href="#get-started" class="btn btn-primary" data-wa="primary" data-event="whatsapp_click" data-placement="process">
-            Start with what you have <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+          <a href="#pricing" class="btn btn-primary" data-placement="process">
+            See Plans and Pricing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
         </div>
       </div>
@@ -563,9 +561,6 @@
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>16:9 Full HD delivery</li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>3 working days turnaround</li>
             </ul>
-            <a href="#get-started" class="btn btn-outline btn-block" data-wa="quick" data-event="pricing_cta_click" data-placement="pricing_quick">
-              Choose Quick Story <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a>
           </article>
 
           <article class="plan plan-featured reveal" aria-labelledby="plan-extended">
@@ -589,9 +584,6 @@
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>16:9 Full HD delivery</li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>5 working days turnaround</li>
             </ul>
-            <a href="#get-started" class="btn btn-primary btn-block" data-wa="extended" data-event="pricing_cta_click" data-placement="pricing_extended">
-              Choose Extended Story <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a>
           </article>
         </div>
 
@@ -603,13 +595,11 @@
                 <p class="volume-name">5-video pack</p>
                 <p class="volume-price">₹18,000</p>
                 <p class="volume-desc">Five credits for 2-minute videos</p>
-                <a href="#get-started" class="link-arrow" data-wa="pack5" data-event="pricing_cta_click" data-placement="pricing_pack5">Ask about this pack <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <div class="volume">
                 <p class="volume-name">10-video pack</p>
                 <p class="volume-price">₹34,000</p>
                 <p class="volume-desc">Ten credits for 2-minute videos</p>
-                <a href="#get-started" class="link-arrow" data-wa="pack10" data-event="pricing_cta_click" data-placement="pricing_pack10">Ask about this pack <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </div>
             <ul class="rules">
@@ -656,8 +646,8 @@
           <p class="lead-strong reveal">You manage the clients. We handle the testimonial video production.</p>
           <p class="reveal">Webchirpy works as your white-label production partner, helping your agency deliver professional testimonial videos without hiring a dedicated editing team.</p>
           <div class="agency-cta reveal">
-            <a href="#get-started" class="btn btn-primary btn-lg" data-wa="agency" data-event="agency_cta_click" data-placement="agency">
-              <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Become a Production Partner
+            <a href="#pricing" class="btn btn-primary btn-lg" data-placement="agency">
+              See Plans and Pricing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
             </a>
             <p class="micro">Looking for a dependable video production partner? Let's discuss your monthly requirements.</p>
           </div>
@@ -723,9 +713,9 @@
         <div class="faq-head">
           <p class="eyebrow reveal"><span class="eyebrow-line" aria-hidden="true"></span>FAQ</p>
           <h2 class="section-title reveal" id="faq-title">Questions, <span class="accent">answered.</span></h2>
-          <p class="reveal muted">Can't find what you're looking for? Ask us directly.</p>
-          <a href="#get-started" class="btn btn-ghost reveal" data-wa="primary" data-event="whatsapp_click" data-placement="faq">
-            <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask on WhatsApp
+          <p class="reveal muted">Can't find what you're looking for? Use the WhatsApp button in the corner of your screen to ask us directly.</p>
+          <a href="#pricing" class="btn btn-ghost reveal" data-placement="faq">
+            See Plans and Pricing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
         </div>
 
@@ -778,7 +768,7 @@
       </div>
     </section>
 
-    <!-- ============ SECTION 12 – FINAL CTA (with structured enquiry form) ============ -->
+    <!-- ============ SECTION 12 – FINAL CTA ============ -->
     <section class="section final-cta theme-dark" id="get-started" aria-labelledby="final-title">
       <div class="container final-grid">
         <div class="final-copy">
@@ -789,111 +779,8 @@
           <div class="final-offer reveal">
             <p class="final-offer-title">Let's Create Your First Testimonial Video.</p>
             <p class="final-offer-sub">Starting at ₹4,000. Simple process. Professional results.</p>
-            <div class="btn-row">
-              <a href="#enquiry" class="btn btn-primary btn-lg" data-wa="primary" data-event="whatsapp_click" data-placement="final_cta">
-                <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Get Started on WhatsApp
-              </a>
-              <a href="#pricing" class="btn btn-ghost btn-lg">Explore Pricing</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-card reveal" id="enquiry">
-          <div class="form-card-head">
-            <h3>Prefer a form?</h3>
-            <p>Share a few details and we'll get back to you on WhatsApp. No need to upload videos now. We'll send a secure upload link after we connect.</p>
-          </div>
-
-          <form class="enquiry-form" id="enquiry-form" novalidate>
-            <!-- Honeypot (spam trap) -->
-            <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input type="text" id="f-hp" name="company_website_hp" tabindex="-1" autocomplete="off"></div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="f-name">Name <span class="req" aria-hidden="true">*</span></label>
-                <input type="text" id="f-name" name="name" autocomplete="name" required aria-describedby="f-name-err">
-                <p class="field-error" id="f-name-err"></p>
-              </div>
-              <div class="field">
-                <label for="f-company">Company <span class="req" aria-hidden="true">*</span></label>
-                <input type="text" id="f-company" name="company" autocomplete="organization" required aria-describedby="f-company-err">
-                <p class="field-error" id="f-company-err"></p>
-              </div>
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="f-whatsapp">WhatsApp number <span class="req" aria-hidden="true">*</span></label>
-                <input type="tel" id="f-whatsapp" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" required aria-describedby="f-whatsapp-err">
-                <p class="field-error" id="f-whatsapp-err"></p>
-              </div>
-              <div class="field">
-                <label for="f-email">Email <span class="opt">(optional)</span></label>
-                <input type="email" id="f-email" name="email" autocomplete="email" aria-describedby="f-email-err">
-                <p class="field-error" id="f-email-err"></p>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="f-website">Website <span class="opt">(optional)</span></label>
-              <input type="text" id="f-website" name="website" autocomplete="url" inputmode="url" placeholder="yourbusiness.com">
-            </div>
-
-            <div class="field-row three">
-              <div class="field">
-                <label for="f-duration">Video duration</label>
-                <select id="f-duration" name="duration">
-                  <option value="">Select</option>
-                  <option>2 minutes</option>
-                  <option>5 minutes</option>
-                  <option>Multiple videos</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="f-material">Available material</label>
-                <select id="f-material" name="material">
-                  <option value="">Select</option>
-                  <option>Video</option>
-                  <option>Photos</option>
-                  <option>Written feedback</option>
-                  <option>Combination</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="f-count">Number of videos</label>
-                <select id="f-count" name="count">
-                  <option value="">Select</option>
-                  <option>1</option>
-                  <option>2–4</option>
-                  <option>5–10</option>
-                  <option>More than 10</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="f-details">Additional details <span class="opt">(optional)</span></label>
-              <textarea id="f-details" name="details" rows="3" placeholder="Tell us about your customers, the story or any deadline."></textarea>
-            </div>
-
-            <div class="field field-check">
-              <input type="checkbox" id="f-consent" name="consent" required aria-describedby="f-consent-err">
-              <label for="f-consent">I agree to be contacted by Webchirpy on WhatsApp, phone or email about this enquiry. See our <a href="privacy-policy.html" class="link-underline" target="_blank" rel="noopener">Privacy Policy</a>. <span class="req" aria-hidden="true">*</span></label>
-              <p class="field-error" id="f-consent-err"></p>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-block btn-lg" id="enquiry-submit">
-              Send enquiry <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-            </button>
-            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-          </form>
-
-          <div class="form-success" id="form-success" hidden tabindex="-1">
-            <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-            <h3 id="success-title">Thank you. Your details are ready.</h3>
-            <p id="success-text"></p>
-            <a href="#" class="btn btn-primary btn-block" id="success-wa" target="_blank" rel="noopener" data-event="whatsapp_click" data-placement="form_followup">
-              <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Continue on WhatsApp
+            <a href="#pricing" class="btn btn-primary btn-lg" data-placement="final_cta">
+              See Plans and Pricing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
             </a>
           </div>
         </div>
@@ -922,12 +809,6 @@
             <li><a href="#faq">FAQ</a></li>
           </ul>
         </div>
-        <div class="footer-col">
-          <p class="footer-title">Contact</p>
-          <ul>
-            <li><a href="#get-started" data-wa="primary" data-event="whatsapp_click" data-placement="footer"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> WhatsApp us</a></li>
-          </ul>
-        </div>
       </div>
     </div>
     <div class="container footer-bottom">
@@ -941,18 +822,25 @@
 
   <!-- ============ STICKY MOBILE CTA ============ -->
   <div class="mobile-cta" id="mobile-cta" aria-hidden="true">
-    <a href="#get-started" class="btn btn-primary btn-block" data-wa="primary" data-event="whatsapp_click" data-placement="sticky_mobile" tabindex="-1">
-      <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Get Started
+    <a href="#pricing" class="btn btn-primary btn-block" data-placement="sticky_mobile" tabindex="-1">
+      See Plans and Pricing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
     </a>
-    <a href="#pricing" class="btn btn-ghost mobile-cta-secondary" tabindex="-1">₹4,000+</a>
   </div>
+
+  <!-- ============ FLOATING WHATSAPP (the only WhatsApp link on the page) ============ -->
+  <a href="#" class="wa-float" data-wa="primary" data-placement="floating" aria-label="Chat with Webchirpy on WhatsApp">
+    <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+  </a>
 
   <!-- ============ VIDEO MODAL ============ -->
   <div class="modal" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
     <div class="modal-backdrop" data-modal-close></div>
     <div class="modal-dialog">
       <div class="modal-top">
-        <div>
+        <button type="button" class="modal-back" data-modal-close aria-label="Close video and go back to the page">
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span>Back</span>
+        </button>
+        <div class="modal-heading">
           <p class="modal-kicker" id="modal-kicker"></p>
           <h2 class="modal-title" id="modal-title"></h2>
         </div>

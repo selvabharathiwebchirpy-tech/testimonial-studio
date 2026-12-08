@@ -34,10 +34,13 @@ const CONFIG = {
     isPlaceholder: false
   },
 
-  /* YouTube videos used for the synchronized raw-to-finished transformation. */
+  /* Before/after comparison: self-hosted MP4s (H.264, fast-start) so playback is reliable on
+     every phone and browser. Each clip loops on its own; they are different lengths. */
   compare: {
-    rawYoutubeId: 'xFJdo4iyTZQ',
-    finalYoutubeId: 'bIjetV5ovc4'
+    rawSrc: 'assets/videos/apco-testimonial-raw.mp4',
+    finalSrc: 'assets/videos/apco-testimonial-final.mp4',
+    rawPoster: 'assets/images/apco-testimonial-raw-poster.webp',
+    finalPoster: 'assets/images/apco-testimonial-poster.webp'
   },
 
   /* Portfolio cards. Source clips, thumbnails, durations, and display order. vertical: true
@@ -74,17 +77,6 @@ const CONFIG = {
       isPlaceholder: false
     }
   ],
-
-  /* Enquiry form.
-     mode 'dummy': DEMO ONLY. Simulates a successful submission and logs the payload to the console.
-                   No lead is stored and nobody is notified. Switch to 'live' before launch.
-     mode 'live':  POSTs JSON to endpoint (CRM webhook, Google Apps Script, Zapier/Make, serverless).
-                   If endpoint is empty in live mode, the visitor is handed off to WhatsApp instead. */
-  form: {
-    mode: 'dummy',
-    endpoint: '',
-    headers: { 'Content-Type': 'application/json' }
-  },
 
   /* Analytics. When enabled, events are pushed to window.dataLayer (GTM) and sent via gtag() if present.
      Tracking is NOT active until a provider (GTM/GA4) is installed and enabled is true. */
@@ -214,6 +206,7 @@ function initStickyCTA() {
   const bar = $('#mobile-cta');
   const hero = $('#hero');
   const finalSection = $('#get-started');
+  const pricing = $('#pricing');
   if (!bar || !hero || !finalSection) return;
   let shown = null;
   // Show once the hero has scrolled away; hide while the final CTA + form are on screen.
@@ -221,9 +214,15 @@ function initStickyCTA() {
     const vh = window.innerHeight;
     const heroGone = hero.getBoundingClientRect().bottom < 80;
     const finalOnScreen = finalSection.getBoundingClientRect().top < vh * 0.85;
-    const show = heroGone && !finalOnScreen;
+    let pricingOnScreen = false;
+    if (pricing) {
+      const r = pricing.getBoundingClientRect();
+      pricingOnScreen = r.top < vh * 0.6 && r.bottom > vh * 0.4;
+    }
+    const show = heroGone && !finalOnScreen && !pricingOnScreen;
     if (show === shown) return;
     shown = show;
+    document.body.classList.toggle('has-mobile-cta', show);
     bar.classList.toggle('is-visible', show);
     bar.setAttribute('aria-hidden', String(!show));
     $$('a', bar).forEach(a => a.setAttribute('tabindex', show ? '0' : '-1'));
@@ -268,6 +267,7 @@ const Modal = (() => {
   const title = $('#modal-title');
   const kicker = $('#modal-kicker');
   let lastFocus = null;
+  let historyPushed = false;
 
   const focusables = () => $$('a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])', modal)
     .filter(el => el.offsetParent !== null || el === document.activeElement);
@@ -309,23 +309,26 @@ const Modal = (() => {
           <div class="modal-placeholder-inner">
             <span class="placeholder-badge">Sample video coming soon</span>
             <p>${escapeHTML(placeholderText || 'This sample is being prepared from genuine Webchirpy work and will be published here soon.')}</p>
-            <a class="btn btn-primary" href="${waUrl(CONFIG.messages.primary)}" target="_blank" rel="noopener" data-modal-wa>
-              <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask for samples on WhatsApp
+            <a class="btn btn-primary" href="#pricing" data-modal-close>
+              See Plans and Pricing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
             </a>
           </div>
         </div>`;
-      const wa = $('[data-modal-wa]', media);
-      wa.addEventListener('click', () => track('whatsapp_click', { cta_placement: 'video_modal_placeholder', wa_message: 'primary' }));
+      $('[data-modal-close]', media).addEventListener('click', () => close());
     }
 
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
+    if (!historyPushed) {
+      try { history.pushState({ videoModal: true }, ''); historyPushed = true; } catch (_) { /* ignore */ }
+    }
     document.addEventListener('keydown', onKey);
     const closeBtn = $('.modal-top [data-modal-close]', modal);
     closeBtn.focus();
   }
 
-  function close() {
+  function close(fromHistory = false) {
+    if (modal.hidden) return;
     const video = $('video', media);
     if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
     media.innerHTML = '';
@@ -333,9 +336,14 @@ const Modal = (() => {
     document.body.style.overflow = '';
     document.removeEventListener('keydown', onKey);
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    if (historyPushed) {
+      historyPushed = false;
+      if (!fromHistory) history.back();
+    }
   }
 
-  $$('[data-modal-close]', modal).forEach(el => el.addEventListener('click', close));
+  $$('[data-modal-close]', modal).forEach(el => el.addEventListener('click', () => close()));
+  window.addEventListener('popstate', () => close(true));
   return { open, close };
 })();
 
@@ -355,6 +363,13 @@ function initShowreel() {
     const video = $('video', wrap);
     video.src = src;
     if (prefersReducedMotion.matches) { video.removeAttribute('autoplay'); video.autoplay = false; }
+    const playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className = 'showreel-play-btn';
+    playBtn.setAttribute('data-showreel-open', '');
+    playBtn.setAttribute('aria-label', 'Play the showreel with sound');
+    playBtn.innerHTML = '<span class="portfolio-play" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>';
+    wrap.appendChild(playBtn);
     $('.showreel-placeholder', reel).replaceWith(wrap);
     $('.showreel-steps', reel).remove();
     let tracked = false;
@@ -373,7 +388,7 @@ function initShowreel() {
         isPlaceholder: CONFIG.showreel.isPlaceholder,
         playEvent: 'showreel_play',
         eventParams: { mode: 'modal', cta_placement: 'hero' },
-        placeholderText: 'Our showreel is being produced from genuine Webchirpy work and will be published here soon. Want to see examples relevant to your industry? Ask us on WhatsApp.'
+        placeholderText: 'Our showreel is being produced from genuine Webchirpy work and will be published here soon. Meanwhile, see the plans and pricing below.'
       });
     });
   });
@@ -416,43 +431,21 @@ function runShowreelStages(reel) {
 /* ---------------------------------------------------------------------------
    9. Before / after comparison
    --------------------------------------------------------------------------- */
-let youtubeIframeApiPromise = null;
-
-function loadYouTubeIframeAPI() {
-  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (youtubeIframeApiPromise) return youtubeIframeApiPromise;
-  youtubeIframeApiPromise = new Promise((resolve, reject) => {
-    const previousReady = window.onYouTubeIframeAPIReady;
-    const timeout = setTimeout(() => reject(new Error('YouTube Player API timed out')), 15000);
-    window.onYouTubeIframeAPIReady = () => {
-      clearTimeout(timeout);
-      if (typeof previousReady === 'function') previousReady();
-      if (window.YT && window.YT.Player) resolve(window.YT);
-      else reject(new Error('YouTube Player API did not initialize'));
-    };
-    const script = document.createElement('script');
-    script.src = 'https://www.youtube.com/iframe_api';
-    script.async = true;
-    script.onerror = () => { clearTimeout(timeout); reject(new Error('YouTube Player API failed to load')); };
-    document.head.appendChild(script);
-  });
-  return youtubeIframeApiPromise;
-}
-
 function initCompare() {
   const compare = $('#compare');
   if (!compare) return;
   const stage = $('#compare-stage');
   const range = $('#compare-range');
   const viewBtns = $$('[data-compare-view]', compare);
-  const soundBtn = $('#compare-sound');
+  const soundBtns = $$('.sound-btn', compare);
   const fsBtn = $('#compare-fullscreen');
   const note = $('#compare-note');
-  const { rawYoutubeId, finalYoutubeId } = CONFIG.compare;
-  const hasVideo = !!(rawYoutubeId && finalYoutubeId);
+  const { rawSrc, finalSrc, rawPoster, finalPoster } = CONFIG.compare;
+  const hasVideo = !!(rawSrc && finalSrc);
   let view = 'split';
-  let soundOn = false;
+  let audio = null; // 'raw' | 'final' | null: which video is currently audible
   let videos = null;
+  const ready = { raw: false, final: false };
   let manualVideoPlayback = false;
   let revealCenterTimer = null;
   let revealStarted = false;
@@ -461,29 +454,28 @@ function initCompare() {
   let stageVisible = false;
   let centerCheckFrame = null;
   let playerLoadStarted = false;
-  let syncTimer = null;
   let entryObserver = null;
 
   const setPos = p => compare.style.setProperty('--pos', `${p}%`);
 
-  // Show each video's thumbnail straight away so the stage never looks like it is loading.
-  // The poster stays on top until that YouTube player is actually playing.
-  if (hasVideo) {
-    [[rawYoutubeId, 'raw'], [finalYoutubeId, 'final']].forEach(([videoId, layer]) => {
-      const poster = $(`[data-layer="${layer}"] .compare-poster`, stage);
-      if (!poster) return;
-      const img = document.createElement('img');
-      img.src = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
-      img.alt = '';
-      img.decoding = 'async';
-      poster.replaceChildren(img);
+  // Call a player method only once the players exist.
+  function eachPlayer(fn) {
+    if (!videos) return;
+    ['raw', 'final'].forEach(layer => { if (ready[layer] && videos[layer]) fn(videos[layer], layer); });
+  }
+
+  // Play without restarting a player that is already playing or buffering (repeated
+  // playVideo calls while dragging the slider were a source of stalls).
+  function playAll() {
+    eachPlayer(player => {
+      const state = player.getPlayerState();
+      if (state !== 1 && state !== 3) player.playVideo();
     });
   }
 
   function startManualVideoPlayback() {
     manualVideoPlayback = true;
-    if (!videos) return;
-    Object.values(videos).forEach(player => player && player.playVideo());
+    playAll();
   }
 
   function cancelEntryReveal() {
@@ -539,7 +531,7 @@ function initCompare() {
       range.value = '0';
       range.setAttribute('aria-valuetext', '100% finished video visible');
     };
-    if (videos) Object.values(videos).forEach(player => player && player.playVideo());
+    playAll();
     if (prefersReducedMotion.matches) {
       finishReveal();
       return;
@@ -556,82 +548,60 @@ function initCompare() {
     }, 1900);
   }
 
-  function showYouTubeFallback() {
-    compare.classList.add('youtube-fallback');
-    soundBtn.hidden = true;
-    note.textContent = 'Use the YouTube player controls to play the raw and finished videos. The comparison slider is unavailable while the YouTube player API is blocked.';
-    [[rawYoutubeId, 'raw'], [finalYoutubeId, 'final']].forEach(([videoId, layer]) => {
-      const host = $(`[data-layer="${layer}"]`, stage);
-      const iframe = document.createElement('iframe');
-      iframe.title = layer === 'raw' ? 'Raw customer video on YouTube' : 'Finished customer video on YouTube';
-      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?controls=1&rel=0&playsinline=1`;
-      iframe.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
-      iframe.allowFullscreen = true;
-      iframe.loading = 'lazy';
-      host.replaceChildren(iframe);
+  // Native <video> wrapped in the small interface the rest of this component uses.
+  function makePlayer(src, poster, layer) {
+    const host = $(`[data-layer="${layer}"]`, stage);
+    const video = document.createElement('video');
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.preload = 'metadata';
+    if (poster) video.poster = poster;
+    video.setAttribute('aria-label', layer === 'raw' ? 'Raw customer footage' : 'Finished testimonial video');
+    video.src = src;
+    video.addEventListener('error', () => {
+      note.textContent = 'This video could not be loaded. Please refresh the page and try again.';
     });
+    host.replaceChildren(video);
+    ready[layer] = true;
+    return {
+      el: video,
+      playVideo: () => {
+        const pr = video.play();
+        if (pr && pr.catch) pr.catch(() => {
+          // The browser refused to play with sound: keep the video running muted instead of stopping.
+          if (!video.muted) {
+            video.muted = true;
+            if (audio === layer) { audio = null; applySound(); }
+            video.play().catch(() => {});
+          }
+        });
+      },
+      pauseVideo: () => video.pause(),
+      // 1 = playing, 2 = paused, 3 = buffering (same codes the code below checks)
+      getPlayerState: () => (video.paused ? 2 : (video.readyState < 3 ? 3 : 1)),
+      mute: () => { video.muted = true; },
+      unMute: () => { video.muted = false; },
+      setVolume: v => { video.volume = Math.max(0, Math.min(1, v / 100)); }
+    };
   }
 
   function loadPlayers() {
     if (playerLoadStarted || !hasVideo) return;
     playerLoadStarted = true;
-    loadYouTubeIframeAPI().then(YT => {
-      const makePlayer = (videoId, layer) => {
-        const host = $(`[data-layer="${layer}"]`, stage);
-        const mount = document.createElement('div');
-        mount.id = `compare-youtube-${layer}`;
-        mount.className = 'compare-youtube-player';
-        // Keep the poster in place; the player mounts underneath it.
-        host.prepend(mount);
-        const playerVars = {
-          autoplay: 0, controls: 0, disablekb: 1, fs: 0, modestbranding: 1,
-          playsinline: 1, rel: 0, enablejsapi: 1
-        };
-        // A page opened from disk reports origin "null", which YouTube rejects.
-        if (/^https?:$/.test(window.location.protocol)) playerVars.origin = window.location.origin;
-        let player;
-        player = new YT.Player(mount.id, {
-          width: '100%',
-          height: '100%',
-          videoId,
-          playerVars,
-          events: {
-            onReady: event => {
-              event.target.getIframe().title = layer === 'raw' ? 'Raw customer video' : 'Finished testimonial video';
-              event.target.mute();
-              event.target.setVolume(100);
-              applySound();
-              if (stageVisible && (manualVideoPlayback || revealStarted)) event.target.playVideo();
-            },
-            onStateChange: event => {
-              if (event.data === YT.PlayerState.PLAYING) host.classList.add('is-playing');
-            },
-            onError: () => {
-              note.textContent = 'One of the YouTube videos cannot be embedded. Check that its owner allows embedding.';
-            }
-          }
-        });
-        return player;
-      };
-      videos = {
-        raw: makePlayer(rawYoutubeId, 'raw'),
-        final: makePlayer(finalYoutubeId, 'final')
-      };
-      if (!syncTimer) {
-        syncTimer = setInterval(() => {
-          if (!videos || !videos.raw || !videos.final) return;
-          const rawDuration = videos.raw.getDuration();
-          const finalDuration = videos.final.getDuration();
-          if (!rawDuration || !finalDuration || videos.raw.getPlayerState() !== YT.PlayerState.PLAYING) return;
-          const targetTime = videos.raw.getCurrentTime() / rawDuration * finalDuration;
-          if (Math.abs(videos.final.getCurrentTime() - targetTime) > 1.25) videos.final.seekTo(targetTime, true);
-        }, 500);
-      }
-    }).catch(() => showYouTubeFallback());
+    videos = {
+      raw: makePlayer(rawSrc, rawPoster, 'raw'),
+      final: makePlayer(finalSrc, finalPoster, 'final')
+    };
+    applySound();
+    if (stageVisible && (manualVideoPlayback || revealStarted)) playAll();
   }
 
   if ('IntersectionObserver' in window) {
-    // Start loading the YouTube players well before the comparison scrolls into view.
+    // Create the players (poster + metadata only) well before the comparison scrolls into view.
     const preloadObserver = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       loadPlayers();
@@ -645,9 +615,9 @@ function initCompare() {
       if (!stageVisible) {
         clearTimeout(revealCenterTimer);
         revealCenterTimer = null;
-        if (videos) Object.values(videos).forEach(player => player && player.pauseVideo());
-      } else if (videos && (manualVideoPlayback || revealStarted)) {
-        Object.values(videos).forEach(player => player && player.playVideo());
+        eachPlayer(player => player.pauseVideo());
+      } else if (manualVideoPlayback || revealStarted) {
+        playAll();
       }
       queueCenteredRevealCheck();
     }, { threshold: 0.1 });
@@ -666,6 +636,8 @@ function initCompare() {
     else if (next === 'final') setPos(0);
     else setPos(Number(range.value));
     viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.compareView === next)));
+    // When only one video is on screen, any sound that is on follows that video.
+    if (audio && (next === 'raw' || next === 'final')) audio = next;
     applySound();
   }
 
@@ -689,32 +661,37 @@ function initCompare() {
   setView(mqMobile.matches ? 'final' : 'split');
 
   if (hasVideo) {
-    note.textContent = 'The comparison begins when the video is centered on screen. Use the slider or Raw / Final controls to compare manually. Sound is off by default.';
+    note.textContent = 'The comparison begins when the video is centered on screen. Use the slider or Raw / Final controls to compare manually. Use the speaker buttons to hear the raw or the finished video.';
     if (!('IntersectionObserver' in window)) { stageVisible = true; loadPlayers(); }
   } else {
-    soundBtn.setAttribute('aria-disabled', 'true');
-    soundBtn.setAttribute('title', 'Sound becomes available when videos are added');
+    soundBtns.forEach(btn => {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('title', 'Sound becomes available when videos are added');
+    });
   }
 
+  // Left button = raw video sound, right button = finished video sound. Only one plays at a time.
   function applySound() {
-    if (!videos) return;
-    const audible = view === 'raw' || (view === 'split' && Number(range.value) > 50) ? 'raw' : 'final';
-    if (soundOn && audible === 'raw') videos.raw.unMute();
-    else videos.raw.mute();
-    if (soundOn && audible === 'final') videos.final.unMute();
-    else videos.final.mute();
+    soundBtns.forEach(btn => {
+      const on = audio === btn.dataset.audio;
+      const label = btn.dataset.audio === 'raw' ? 'raw' : 'finished';
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', `Turn ${on ? 'off' : 'on'} sound for the ${label} video`);
+    });
+    eachPlayer((player, layer) => {
+      if (audio === layer) { player.unMute(); player.setVolume(100); }
+      else player.mute();
+    });
   }
 
-  soundBtn.addEventListener('click', () => {
+  soundBtns.forEach(btn => btn.addEventListener('click', () => {
     if (!hasVideo) { note.setAttribute('tabindex', '-1'); note.focus(); return; }
     cancelEntryReveal();
-    soundOn = !soundOn;
-    soundBtn.setAttribute('aria-pressed', String(soundOn));
-    soundBtn.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
-    startManualVideoPlayback();
+    audio = audio === btn.dataset.audio ? null : btn.dataset.audio;
     applySound();
-  });
-  range.addEventListener('change', applySound);
+    // Unmuting can pause a video in some browsers; resume it inside this tap.
+    startManualVideoPlayback();
+  }));
 
   // Fullscreen (element fullscreen, with iOS video fallback)
   const canFS = !!(stage.requestFullscreen || stage.webkitRequestFullscreen);
@@ -724,7 +701,7 @@ function initCompare() {
     if (fsEl) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
     if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
     else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
-    else if (videos) { const v = view === 'raw' ? videos.raw : videos.final; if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }
+    else if (videos) { const v = (view === 'raw' ? videos.raw : videos.final).el; if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }
   });
   const onFsChange = () => {
     const active = (document.fullscreenElement || document.webkitFullscreenElement) === stage;
@@ -795,165 +772,6 @@ function initAccordion() {
 }
 
 /* ---------------------------------------------------------------------------
-   12. Enquiry form
-   --------------------------------------------------------------------------- */
-function initForm() {
-  const form = $('#enquiry-form');
-  if (!form) return;
-  const status = $('#form-status');
-  const success = $('#form-success');
-  const submitBtn = $('#enquiry-submit');
-  let started = false;
-
-  const rules = {
-    name: v => (v.trim().length >= 2 ? '' : 'Please enter your name.'),
-    company: v => (v.trim().length >= 2 ? '' : 'Please enter your company name.'),
-    whatsapp: v => {
-      const digits = v.replace(/\D/g, '');
-      if (!digits) return 'Please enter your WhatsApp number.';
-      return digits.length >= 10 && digits.length <= 15 ? '' : 'Please enter a valid WhatsApp number, including country code if outside India.';
-    },
-    email: v => (!v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Please enter a valid email address, or leave it blank.'),
-    consent: (_, el) => (el.checked ? '' : 'Please confirm we may contact you about this enquiry.')
-  };
-
-  function validateField(el) {
-    const rule = rules[el.name];
-    if (!rule) return true;
-    const msg = rule(el.value || '', el);
-    const err = document.getElementById(`${el.id}-err`);
-    if (err) err.textContent = msg;
-    el.setAttribute('aria-invalid', msg ? 'true' : 'false');
-    return !msg;
-  }
-
-  form.addEventListener('focusin', () => {
-    if (!started) { started = true; track('enquiry_form_start', { cta_placement: 'final_cta_form' }); }
-  });
-  $$('input, select, textarea', form).forEach(el => {
-    el.addEventListener('blur', () => { if (el.dataset.touched) validateField(el); });
-    el.addEventListener('input', () => { el.dataset.touched = '1'; if (el.getAttribute('aria-invalid') === 'true') validateField(el); });
-    el.addEventListener('change', () => { el.dataset.touched = '1'; if (el.type === 'checkbox') validateField(el); });
-  });
-
-  function buildWhatsAppSummary(d) {
-    const lines = [
-      "Hi Webchirpy! I'd like to enquire about a testimonial video.",
-      '',
-      `Name: ${d.name}`,
-      `Company: ${d.company}`,
-      `WhatsApp: ${d.whatsapp}`
-    ];
-    if (d.email) lines.push(`Email: ${d.email}`);
-    if (d.website) lines.push(`Website: ${d.website}`);
-    if (d.duration) lines.push(`Video duration: ${d.duration}`);
-    if (d.material) lines.push(`Available material: ${d.material}`);
-    if (d.count) lines.push(`Number of videos: ${d.count}`);
-    if (d.details) lines.push(`Details: ${d.details}`);
-    return lines.join('\n');
-  }
-
-  function showSuccess(data, stored) {
-    const waLink = $('#success-wa');
-    waLink.href = waUrl(buildWhatsAppSummary(data));
-    if (stored) {
-      $('#success-title').textContent = `Thank you, ${data.name.split(' ')[0]}.`;
-      $('#success-text').textContent = "We've received your enquiry and will reply on WhatsApp. If you'd like to start the conversation now, continue on WhatsApp below.";
-    } else {
-      $('#success-title').textContent = 'Your enquiry is ready to send.';
-      $('#success-text').textContent = 'Tap below to send these details to our team on WhatsApp. Your message is already filled in, so just press send.';
-    }
-    form.hidden = true;
-    success.hidden = false;
-    success.focus();
-  }
-
-  $('#success-wa').addEventListener('click', () => track('whatsapp_click', { cta_placement: 'form_followup', wa_message: 'form_summary' }));
-
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    status.textContent = '';
-    status.classList.remove('is-error');
-
-    // Spam trap
-    if ($('#f-hp').value) return;
-
-    const fields = $$('[name]', form).filter(el => rules[el.name]);
-    const invalid = fields.filter(el => { el.dataset.touched = '1'; return !validateField(el); });
-    if (invalid.length) {
-      status.textContent = `Please check ${invalid.length === 1 ? 'the highlighted field' : `the ${invalid.length} highlighted fields`}.`;
-      status.classList.add('is-error');
-      invalid[0].focus();
-      return;
-    }
-
-    const fd = new FormData(form);
-    const data = {
-      name: (fd.get('name') || '').trim(),
-      company: (fd.get('company') || '').trim(),
-      whatsapp: (fd.get('whatsapp') || '').trim(),
-      email: (fd.get('email') || '').trim(),
-      website: (fd.get('website') || '').trim(),
-      duration: fd.get('duration') || '',
-      material: fd.get('material') || '',
-      count: fd.get('count') || '',
-      details: (fd.get('details') || '').trim(),
-      consent: true
-    };
-
-    if (CONFIG.form.mode === 'dummy') {
-      submitBtn.disabled = true;
-      status.textContent = 'Sending…';
-      await new Promise(r => setTimeout(r, 900));
-      console.warn('[Webchirpy] DUMMY FORM MODE: submission simulated. Lead NOT stored, nobody notified. Payload:', data);
-      track('enquiry_form_submit', { delivery: 'dummy', video_duration: data.duration, video_count: data.count });
-      submitBtn.disabled = false;
-      status.textContent = '';
-      showSuccess(data, true);
-      return;
-    }
-
-    if (!CONFIG.form.endpoint) {
-      console.warn('[Webchirpy] CONFIG.form.endpoint is empty. The lead was NOT stored; the visitor is handed off to WhatsApp.');
-      track('enquiry_form_submit', { delivery: 'whatsapp_handoff', video_duration: data.duration, video_count: data.count });
-      showSuccess(data, false);
-      return;
-    }
-
-    submitBtn.disabled = true;
-    status.textContent = 'Sending…';
-    try {
-      const res = await fetch(CONFIG.form.endpoint, {
-        method: 'POST',
-        headers: CONFIG.form.headers,
-        body: JSON.stringify(Object.assign({}, data, {
-          source: 'testimonial-video-landing-page',
-          submitted_at: new Date().toISOString(),
-          campaign: Campaign
-        }))
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      track('enquiry_form_submit', { delivery: 'backend', video_duration: data.duration, video_count: data.count });
-      status.textContent = '';
-      showSuccess(data, true);
-    } catch (err) {
-      console.error('[Webchirpy] Enquiry submission failed:', err);
-      status.innerHTML = '';
-      status.classList.add('is-error');
-      status.append("Sorry, we couldn't send your enquiry. Please try again, or ");
-      const a = document.createElement('a');
-      a.href = waUrl(buildWhatsAppSummary(data));
-      a.target = '_blank'; a.rel = 'noopener'; a.className = 'link-underline';
-      a.textContent = 'send it on WhatsApp';
-      a.addEventListener('click', () => track('whatsapp_click', { cta_placement: 'form_error_fallback', wa_message: 'form_summary' }));
-      status.append(a, '.');
-    } finally {
-      submitBtn.disabled = false;
-    }
-  });
-}
-
-/* ---------------------------------------------------------------------------
    13. Footer config + industry images
    --------------------------------------------------------------------------- */
 function initFooter() {
@@ -990,6 +808,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initShowreel();
   initCompare();
   initAccordion();
-  initForm();
   initFooter();
 });
