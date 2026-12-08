@@ -29,6 +29,7 @@ const CONFIG = {
   /* Hero showreel: a muted loop in the hero, with the full cut in the modal. */
   showreel: {
     src: 'assets/videos/testimonial-studio-showreel-60s.mp4',
+    mobileSrc: 'assets/videos/testimonial-studio-showreel-60s-720p.mp4',
     poster: 'assets/images/testimonial-studio-showreel-poster.webp',
     fullSrc: 'assets/videos/testimonial-studio-showreel-60s.mp4',
     isPlaceholder: false
@@ -43,8 +44,9 @@ const CONFIG = {
     finalPoster: 'assets/images/apco-testimonial-poster.webp'
   },
 
-  /* Portfolio cards. Source clips, thumbnails, durations, and display order. vertical: true
-     for 9:16 videos (shown in a portrait player, never stretched). */
+  /* Portfolio cards. Source clips, thumbnails, durations, and display order.
+     mobileSrc: smaller 720p file used on phones, tablets and slow or data-saver connections.
+     vertical: true for 9:16 videos (shown in a portrait player, never stretched). */
   portfolio: [
     {
       category: 'Customer Testimonial',
@@ -53,6 +55,7 @@ const CONFIG = {
       duration: '1:33',
       thumbnail: 'assets/images/chinchex-pest-pros-thumbnail.webp',
       src: 'assets/videos/chinchex-pest-pros-testimonial.mp4',
+      mobileSrc: 'assets/videos/chinchex-pest-pros-testimonial-720p.mp4',
       vertical: false,
       isPlaceholder: false
     },
@@ -63,6 +66,7 @@ const CONFIG = {
       duration: '2:29',
       thumbnail: 'assets/images/gpa-testimonial-thumbnail.webp',
       src: 'assets/videos/gpa-testimonial.mp4',
+      mobileSrc: 'assets/videos/gpa-testimonial-720p.mp4',
       vertical: false,
       isPlaceholder: false
     },
@@ -73,6 +77,7 @@ const CONFIG = {
       duration: '1:00',
       thumbnail: 'assets/images/bala-testimonial-thumbnail.webp',
       src: 'assets/videos/bala-testimonial.mp4',
+      mobileSrc: 'assets/videos/bala-testimonial-720p.mp4',
       vertical: false,
       isPlaceholder: false
     }
@@ -94,6 +99,14 @@ const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mqMobile = window.matchMedia('(max-width: 720px)');
 const mqNav = window.matchMedia('(max-width: 960px)');
+
+/* Pick the 720p file on phones/tablets and on slow or data-saver connections. */
+function pickVideoSrc(src, mobileSrc) {
+  if (!mobileSrc) return src;
+  const conn = navigator.connection || {};
+  const slow = conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || '');
+  return mqNav.matches || slow ? mobileSrc : src;
+}
 
 function safeStorage(type) {
   try { const s = window[type]; const k = '__t'; s.setItem(k, k); s.removeItem(k); return s; } catch (e) { return null; }
@@ -294,7 +307,7 @@ const Modal = (() => {
       const video = document.createElement('video');
       video.controls = true;
       video.playsInline = true;
-      video.preload = 'none';
+      video.preload = 'auto';
       if (poster) video.poster = poster;
       video.src = src; // loaded only when the modal opens
       let tracked = false;
@@ -353,7 +366,7 @@ const Modal = (() => {
 function initShowreel() {
   const reel = $('#showreel');
   if (!reel) return;
-  const { src, poster, fullSrc } = CONFIG.showreel;
+  const { src, poster, fullSrc, mobileSrc } = CONFIG.showreel;
 
   if (src) {
     // Real showreel: muted autoplay loop (the only autoplaying video on the page)
@@ -361,7 +374,7 @@ function initShowreel() {
     wrap.className = 'showreel-video-wrap';
     wrap.innerHTML = `<video muted autoplay loop playsinline preload="metadata" ${poster ? `poster="${escapeHTML(poster)}"` : ''} aria-label="Webchirpy testimonial video showreel"></video>`;
     const video = $('video', wrap);
-    video.src = src;
+    video.src = pickVideoSrc(src, mobileSrc);
     if (prefersReducedMotion.matches) { video.removeAttribute('autoplay'); video.autoplay = false; }
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
@@ -383,7 +396,7 @@ function initShowreel() {
       Modal.open({
         kickerText: 'Showreel',
         titleText: 'Testimonial Video Studio by Webchirpy',
-        src: fullSrc || src,
+        src: pickVideoSrc(fullSrc || src, mobileSrc),
         poster,
         isPlaceholder: CONFIG.showreel.isPlaceholder,
         playEvent: 'showreel_play',
@@ -744,7 +757,7 @@ function initPortfolio() {
       Modal.open({
         kickerText: item.category,
         titleText: item.title,
-        src: item.src,
+        src: pickVideoSrc(item.src, item.mobileSrc),
         poster: item.thumbnail,
         vertical: item.vertical,
         isPlaceholder: item.isPlaceholder,
