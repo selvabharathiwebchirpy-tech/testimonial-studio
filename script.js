@@ -26,11 +26,7 @@ const CONFIG = {
     pack10: "Hi Webchirpy! I'm interested in your 10-video pack (ten 2-minute video credits) priced at ₹34,000."
   },
 
-  /* Hero showreel.
-     src:     6–8 s muted loop (1920×1080) for the hero. While empty, the hero shows the animated
-              CSS preview labelled "Showreel coming soon".
-     fullSrc: longer cut with sound for the "Watch Showreel" modal.
-     isPlaceholder: true keeps "placeholder" labelling in the UI; set false for genuine footage. */
+  /* Hero showreel: a muted loop in the hero, with the full cut in the modal. */
   showreel: {
     src: 'assets/videos/testimonial-studio-showreel-60s.mp4',
     poster: 'assets/images/testimonial-studio-showreel-poster.webp',
@@ -38,14 +34,10 @@ const CONFIG = {
     isPlaceholder: false
   },
 
-  /* Before/after comparison. The supplied source clips have different lengths, so playback syncs
-     by normalized progress. The raw source is optimized to 720p for static hosting. */
+  /* YouTube videos used for the synchronized raw-to-finished transformation. */
   compare: {
-    rawSrc: 'assets/videos/apco-testimonial-raw.mp4',
-    finalSrc: 'assets/videos/apco-testimonial-final.mp4',
-    rawPoster: 'assets/images/apco-testimonial-raw-poster.webp',
-    finalPoster: 'assets/images/apco-testimonial-poster.webp',
-    isPlaceholder: false
+    rawYoutubeId: 'xFJdo4iyTZQ',
+    finalYoutubeId: 'bIjetV5ovc4'
   },
 
   /* Portfolio cards. Source clips, thumbnails, durations, and display order. vertical: true
@@ -424,6 +416,29 @@ function runShowreelStages(reel) {
 /* ---------------------------------------------------------------------------
    9. Before / after comparison
    --------------------------------------------------------------------------- */
+let youtubeIframeApiPromise = null;
+
+function loadYouTubeIframeAPI() {
+  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+  if (youtubeIframeApiPromise) return youtubeIframeApiPromise;
+  youtubeIframeApiPromise = new Promise((resolve, reject) => {
+    const previousReady = window.onYouTubeIframeAPIReady;
+    const timeout = setTimeout(() => reject(new Error('YouTube Player API timed out')), 15000);
+    window.onYouTubeIframeAPIReady = () => {
+      clearTimeout(timeout);
+      if (typeof previousReady === 'function') previousReady();
+      if (window.YT && window.YT.Player) resolve(window.YT);
+      else reject(new Error('YouTube Player API did not initialize'));
+    };
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.async = true;
+    script.onerror = () => { clearTimeout(timeout); reject(new Error('YouTube Player API failed to load')); };
+    document.head.appendChild(script);
+  });
+  return youtubeIframeApiPromise;
+}
+
 function initCompare() {
   const compare = $('#compare');
   if (!compare) return;
@@ -433,53 +448,73 @@ function initCompare() {
   const soundBtn = $('#compare-sound');
   const fsBtn = $('#compare-fullscreen');
   const note = $('#compare-note');
-  const { rawSrc, finalSrc, rawPoster, finalPoster, isPlaceholder } = CONFIG.compare;
-  const hasVideo = !!(rawSrc && finalSrc);
+  const { rawYoutubeId, finalYoutubeId } = CONFIG.compare;
+  const hasVideo = !!(rawYoutubeId && finalYoutubeId);
   let view = 'split';
   let soundOn = false;
   let videos = null;
   let manualVideoPlayback = false;
-  let revealArmTimer = null;
+  let revealCenterTimer = null;
   let revealStarted = false;
   let revealInProgress = false;
-  let revealArmed = false;
   let comparisonInteracted = false;
   let stageVisible = false;
-  let touchStartY = null;
+  let centerCheckFrame = null;
+  let playerLoadStarted = false;
+  let syncTimer = null;
   let entryObserver = null;
 
   const setPos = p => compare.style.setProperty('--pos', `${p}%`);
 
   function startManualVideoPlayback() {
-    if (!videos) return;
     manualVideoPlayback = true;
-    Object.values(videos).forEach(video => {
-      video.loop = true;
-      video.play().catch(() => {});
-    });
+    if (!videos) return;
+    Object.values(videos).forEach(player => player && player.playVideo());
   }
 
   function cancelEntryReveal() {
     comparisonInteracted = true;
-    clearTimeout(revealArmTimer);
-    revealArmTimer = null;
+    clearTimeout(revealCenterTimer);
+    revealCenterTimer = null;
     revealInProgress = false;
-    if (entryObserver) entryObserver.disconnect();
     compare.classList.remove('is-entry-transition');
   }
 
-  function armRevealAfterScroll() {
-    clearTimeout(revealArmTimer);
-    revealArmTimer = setTimeout(() => {
-      revealArmTimer = null;
-      if (stageVisible) revealArmed = true;
-    }, 180);
+  function isStageCentered() {
+    const rect = stage.getBoundingClientRect();
+    const viewportCenter = window.innerHeight / 2;
+    const stageCenter = rect.top + rect.height / 2;
+    const tolerance = Math.max(52, Math.min(96, rect.height * 0.2));
+    return rect.top >= 0 && rect.bottom <= window.innerHeight && Math.abs(stageCenter - viewportCenter) <= tolerance;
+  }
+
+  function checkCenteredReveal() {
+    centerCheckFrame = null;
+    if (revealStarted || comparisonInteracted || !stageVisible) {
+      clearTimeout(revealCenterTimer);
+      revealCenterTimer = null;
+      return;
+    }
+    if (isStageCentered()) {
+      if (!revealCenterTimer) {
+        revealCenterTimer = setTimeout(() => {
+          revealCenterTimer = null;
+          if (isStageCentered()) startEntryReveal();
+        }, 3000);
+      }
+    } else {
+      clearTimeout(revealCenterTimer);
+      revealCenterTimer = null;
+    }
+  }
+
+  function queueCenteredRevealCheck() {
+    if (centerCheckFrame === null) centerCheckFrame = requestAnimationFrame(checkCenteredReveal);
   }
 
   function startEntryReveal() {
     if (revealStarted || comparisonInteracted) return;
     revealStarted = true;
-    revealArmed = false;
     view = 'split';
     compare.dataset.view = 'split';
     viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.compareView === 'split')));
@@ -490,6 +525,7 @@ function initCompare() {
       range.value = '0';
       range.setAttribute('aria-valuetext', '100% finished video visible');
     };
+    if (videos) Object.values(videos).forEach(player => player && player.playVideo());
     if (prefersReducedMotion.matches) {
       finishReveal();
       return;
@@ -504,58 +540,94 @@ function initCompare() {
       compare.classList.remove('is-entry-transition');
       revealInProgress = false;
     }, 1900);
-    if (videos) Object.values(videos).forEach(video => video.play().catch(() => {}));
+  }
+
+  function showYouTubeFallback() {
+    compare.classList.add('youtube-fallback');
+    soundBtn.hidden = true;
+    note.textContent = 'Use the YouTube player controls to play the raw and finished videos. The comparison slider is unavailable while the YouTube player API is blocked.';
+    [[rawYoutubeId, 'raw'], [finalYoutubeId, 'final']].forEach(([videoId, layer]) => {
+      const host = $(`[data-layer="${layer}"]`, stage);
+      const iframe = document.createElement('iframe');
+      iframe.title = layer === 'raw' ? 'Raw customer video on YouTube' : 'Finished customer video on YouTube';
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?controls=1&rel=0&playsinline=1`;
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.loading = 'lazy';
+      host.replaceChildren(iframe);
+    });
+  }
+
+  function loadPlayers() {
+    if (playerLoadStarted || !hasVideo) return;
+    playerLoadStarted = true;
+    loadYouTubeIframeAPI().then(YT => {
+      const makePlayer = (videoId, layer) => {
+        const host = $(`[data-layer="${layer}"]`, stage);
+        const mount = document.createElement('div');
+        mount.id = `compare-youtube-${layer}`;
+        mount.className = 'compare-youtube-player';
+        host.replaceChildren(mount);
+        let player;
+        player = new YT.Player(mount.id, {
+          width: '100%',
+          height: '100%',
+          videoId,
+          playerVars: {
+            autoplay: 0, controls: 0, disablekb: 1, fs: 0, modestbranding: 1,
+            playsinline: 1, rel: 0, enablejsapi: 1, origin: window.location.origin
+          },
+          events: {
+            onReady: event => {
+              event.target.getIframe().title = layer === 'raw' ? 'Raw customer video' : 'Finished testimonial video';
+              event.target.mute();
+              event.target.setVolume(100);
+              applySound();
+              if (manualVideoPlayback || revealStarted) event.target.playVideo();
+            },
+            onError: () => {
+              note.textContent = 'One of the YouTube videos cannot be embedded. Check that its owner allows embedding.';
+            }
+          }
+        });
+        return player;
+      };
+      videos = {
+        raw: makePlayer(rawYoutubeId, 'raw'),
+        final: makePlayer(finalYoutubeId, 'final')
+      };
+      if (!syncTimer) {
+        syncTimer = setInterval(() => {
+          if (!videos || !videos.raw || !videos.final) return;
+          const rawDuration = videos.raw.getDuration();
+          const finalDuration = videos.final.getDuration();
+          if (!rawDuration || !finalDuration || videos.raw.getPlayerState() !== YT.PlayerState.PLAYING) return;
+          const targetTime = videos.raw.getCurrentTime() / rawDuration * finalDuration;
+          if (Math.abs(videos.final.getCurrentTime() - targetTime) > 1.25) videos.final.seekTo(targetTime, true);
+        }, 500);
+      }
+    }).catch(() => showYouTubeFallback());
   }
 
   if ('IntersectionObserver' in window) {
     entryObserver = new IntersectionObserver(([entry]) => {
-      const wasVisible = stageVisible;
       stageVisible = entry.isIntersecting;
-      if (stageVisible && !wasVisible && !revealStarted && !comparisonInteracted) {
-        revealArmed = false;
-        armRevealAfterScroll();
-      } else if (!stageVisible) {
-        revealArmed = false;
-        clearTimeout(revealArmTimer);
-        revealArmTimer = null;
+      if (stageVisible && hasVideo) loadPlayers();
+      if (!stageVisible) {
+        clearTimeout(revealCenterTimer);
+        revealCenterTimer = null;
+        if (videos) Object.values(videos).forEach(player => player && player.pauseVideo());
+      } else if (videos && (manualVideoPlayback || revealStarted)) {
+        Object.values(videos).forEach(player => player && player.playVideo());
       }
-    }, { threshold: 0.25 });
+      queueCenteredRevealCheck();
+    }, { threshold: 0.1 });
     entryObserver.observe(stage);
   }
 
-  window.addEventListener('wheel', e => {
-    if (!stageVisible || comparisonInteracted || e.deltaY <= 0) return;
-    if (!revealStarted && !revealArmed) { armRevealAfterScroll(); return; }
-    if (!revealStarted) {
-      if (e.cancelable) e.preventDefault();
-      startEntryReveal();
-      return;
-    }
-    if (revealInProgress && e.cancelable) e.preventDefault();
-  }, { passive: false });
-
-  window.addEventListener('touchstart', e => {
-    touchStartY = e.touches.length ? e.touches[0].clientY : null;
-  }, { passive: true });
-  window.addEventListener('touchmove', e => {
-    if (!stageVisible || comparisonInteracted || touchStartY === null || !e.touches.length) return;
-    const nextY = e.touches[0].clientY;
-    const scrollDown = nextY < touchStartY;
-    touchStartY = nextY;
-    if (!scrollDown) return;
-    if (!revealStarted && !revealArmed) { armRevealAfterScroll(); return; }
-    if (!revealStarted) {
-      if (e.cancelable) e.preventDefault();
-      startEntryReveal();
-      return;
-    }
-    if (revealInProgress && e.cancelable) e.preventDefault();
-  }, { passive: false });
-  window.addEventListener('touchend', () => {
-    touchStartY = null;
-    if (stageVisible && !revealStarted && !comparisonInteracted && !revealArmed) armRevealAfterScroll();
-  }, { passive: true });
-  window.addEventListener('touchcancel', () => { touchStartY = null; }, { passive: true });
+  window.addEventListener('scroll', queueCenteredRevealCheck, { passive: true });
+  window.addEventListener('resize', queueCenteredRevealCheck, { passive: true });
+  window.addEventListener('orientationchange', queueCenteredRevealCheck, { passive: true });
 
   function setView(next) {
     if (mqMobile.matches && next === 'split') next = 'final';
@@ -587,60 +659,21 @@ function initCompare() {
   mqMobile.addEventListener('change', () => setView(mqMobile.matches ? 'final' : 'split'));
   setView(mqMobile.matches ? 'final' : 'split');
 
-  // Real videos (lazy: only load when the comparison scrolls into view)
   if (hasVideo) {
-    const revealGuidance = 'Scroll down again while the comparison is in view to reveal the finished video. Use the slider and Raw / Final controls to compare manually.';
-    note.textContent = isPlaceholder
-      ? `Placeholder videos shown. ${revealGuidance}`
-      : `${revealGuidance} Sound is off by default.`;
-    const make = (src, layer) => {
-      const v = document.createElement('video');
-      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
-      const poster = layer === 'raw' ? rawPoster : finalPoster;
-      if (poster) v.poster = poster;
-      v.dataset.src = src;
-      v.setAttribute('aria-label', layer === 'raw' ? 'Raw customer footage' : 'Finished testimonial video');
-      const host = $(`[data-layer="${layer}"]`, stage);
-      host.innerHTML = '';
-      host.appendChild(v);
-      return v;
-    };
-    videos = { raw: make(rawSrc, 'raw'), final: make(finalSrc, 'final') };
-    if (isPlaceholder) {
-      const badge = document.createElement('span');
-      badge.className = 'placeholder-badge compare-ph-badge';
-      badge.setAttribute('aria-hidden', 'true');
-      badge.textContent = 'Placeholder video';
-      stage.appendChild(badge);
-    }
-    const load = () => {
-      Object.values(videos).forEach(v => { if (!v.src) { v.src = v.dataset.src; } });
-      videos.raw.addEventListener('timeupdate', () => {
-        if (videos.raw.duration && videos.final.duration) {
-          const finalTime = videos.raw.currentTime / videos.raw.duration * videos.final.duration;
-          if (Math.abs(videos.final.currentTime - finalTime) > 0.3) videos.final.currentTime = finalTime;
-        }
-      });
-    };
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) {
-          load();
-          if (manualVideoPlayback) startManualVideoPlayback();
-        }
-        else Object.values(videos).forEach(v => v.pause());
-      }, { threshold: 0.25 }).observe(stage);
-    } else { load(); }
+    note.textContent = 'The comparison begins when the video is centered on screen. Use the slider or Raw / Final controls to compare manually. Sound is off by default.';
+    if (!('IntersectionObserver' in window)) { stageVisible = true; loadPlayers(); }
   } else {
     soundBtn.setAttribute('aria-disabled', 'true');
-    soundBtn.setAttribute('title', 'Sound becomes available once real sample videos are added');
+    soundBtn.setAttribute('title', 'Sound becomes available when videos are added');
   }
 
   function applySound() {
     if (!videos) return;
     const audible = view === 'raw' || (view === 'split' && Number(range.value) > 50) ? 'raw' : 'final';
-    videos.raw.muted = !(soundOn && audible === 'raw');
-    videos.final.muted = !(soundOn && audible === 'final');
+    if (soundOn && audible === 'raw') videos.raw.unMute();
+    else videos.raw.mute();
+    if (soundOn && audible === 'final') videos.final.unMute();
+    else videos.final.mute();
   }
 
   soundBtn.addEventListener('click', () => {

@@ -292,24 +292,17 @@
           </div>
         </div>
 
-        <!-- Before / After comparison uses the APCO raw and finished testimonial videos. -->
+        <!-- Before / After comparison uses the supplied YouTube raw and finished videos. -->
         <div class="compare reveal" id="compare" style="--pos:50%">
           <div class="compare-stage" id="compare-stage">
             <div class="compare-layer compare-raw" data-layer="raw">
-              <div class="compare-placeholder ph-raw">
-                <div class="ph-raw-phone" aria-hidden="true"><div class="sr-person"></div></div>
-                <span class="placeholder-badge">Raw video placeholder</span>
+              <div class="compare-placeholder compare-loading" aria-live="polite">
+                <span>Loading raw video…</span>
               </div>
             </div>
             <div class="compare-layer compare-final" data-layer="final">
-              <div class="compare-placeholder ph-final">
-                <div class="ph-final-frame" aria-hidden="true">
-                  <div class="sr-person sr-person-lg"></div>
-                  <p class="ph-caption">Important words become <span class="hl">visual highlights.</span></p>
-                  <div class="sr-lower-third"><b></b><span></span><span class="short"></span></div>
-                  <div class="sr-logo">YOUR LOGO</div>
-                </div>
-                <span class="placeholder-badge">Final video placeholder</span>
+              <div class="compare-placeholder compare-loading" aria-live="polite">
+                <span>Loading finished video…</span>
               </div>
             </div>
 
@@ -337,7 +330,7 @@
               <button type="button" class="seg-btn" data-compare-view="final" aria-pressed="false">Final</button>
             </div>
           </div>
-          <p class="compare-note" id="compare-note">As the comparison enters view, scrolling reveals the finished story. Use the controls to compare manually. Sound works once real samples are added.</p>
+          <p class="compare-note" id="compare-note">The comparison begins after the video is centered on screen for three seconds. Use the slider or Raw / Final controls to compare manually.</p>
         </div>
 
         <div class="ba-lists">
