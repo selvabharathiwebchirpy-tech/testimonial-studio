@@ -407,7 +407,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacin
   padding: 18px 26px 18px 18px; border-radius: 999px; background: var(--plum); color: var(--white);
   box-shadow: 0 24px 50px -28px rgba(var(--plum-rgb), 0.6);
 }
-.converge-statement p { font-family: var(--font-display); font-size: clamp(1rem, 0.95rem + 0.35vw, 1.2rem); line-height: 1.3; white-space: nowrap; }
+.converge-statement p { min-width: 0; font-family: var(--font-display); font-size: clamp(1rem, 0.95rem + 0.35vw, 1.2rem); line-height: 1.3; text-wrap: balance; }
 .converge-statement .accent { color: var(--light-orchid); }
 .statement-icon { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--gradient-primary); color: var(--plum-ink); }
 .statement-icon .icon { width: 18px; height: 18px; margin-left: 3px; }
@@ -433,7 +433,11 @@ video:fullscreen, video:-webkit-full-screen {
 .compare-layer { position: absolute; inset: 0; }
 .compare-layer video { width: 100%; height: 100%; object-fit: contain; background: #000; }
 .compare-youtube-player, .compare-layer iframe { display: block; width: 100%; height: 100%; border: 0; }
-.compare-layer iframe { background: #000; }
+.compare-layer iframe { background: #000; pointer-events: none; } /* stage handles taps/drags, not YouTube */
+.youtube-fallback .compare-layer iframe { pointer-events: auto; }
+.compare-poster { z-index: 1; background: #17181B; transition: opacity 500ms var(--ease), visibility 0s linear 500ms; }
+.compare-poster img { width: 100%; height: 100%; object-fit: cover; }
+.compare-layer.is-playing .compare-poster { opacity: 0; visibility: hidden; }
 .compare-raw { z-index: 1; }
 .compare-raw video { filter: saturate(0.45) contrast(0.94) brightness(0.92); }
 .compare-final video { filter: saturate(1.08) contrast(1.02); }
@@ -442,7 +446,6 @@ video:fullscreen, video:-webkit-full-screen {
 .compare.is-entry-transition .compare-handle { transition: left 1800ms var(--ease); }
 
 .compare-placeholder { position: absolute; inset: 0; }
-.compare-loading { display: grid; place-items: center; background: #17181B; color: rgba(255,255,255,0.76); font-size: clamp(0.8rem, 1.3vw, 1rem); }
 .compare-ph-badge { display: none; top: auto; bottom: 10px; left: 10px; z-index: 5; }
 @media (max-width: 720px) { .compare-ph-badge { display: inline-flex; } }
 .ph-raw { background: linear-gradient(135deg, #ECEFF3, #D9DEE5); display: grid; place-items: center; }
@@ -777,7 +780,7 @@ video:fullscreen, video:-webkit-full-screen {
 .form-card-head p { color: var(--text-muted); font-size: 0.92rem; }
 .enquiry-form { display: grid; gap: 16px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.field-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.field-row.three { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .field { display: grid; gap: 6px; align-content: start; }
 .field label { font-size: 0.85rem; font-weight: 500; color: rgba(var(--plum-rgb), 0.9); }
 .req { color: var(--orchid-ink); }
@@ -882,7 +885,7 @@ main.legal .legal-contact strong { color: var(--plum); }
 .modal { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 16px; }
 .modal[hidden] { display: none; }
 .modal-backdrop { position: absolute; inset: 0; background: rgba(var(--plum-ink-rgb), 0.9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fade 300ms var(--ease); }
-.modal-dialog { position: relative; color: var(--on-dark); width: min(1040px, 100%); max-height: calc(100vh - 32px); overflow: auto; animation: pop 400ms var(--ease); }
+.modal-dialog { position: relative; color: var(--on-dark); width: min(1040px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; animation: pop 400ms var(--ease); }
 .modal-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .modal-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--light-orchid); margin-bottom: 4px; }
 .modal-title { font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem); font-weight: 600; }
@@ -943,6 +946,7 @@ main.legal .legal-contact strong { color: var(--plum); }
   .split-head { grid-template-columns: 1fr; align-items: start; gap: 20px; }
   .problem-body { grid-template-columns: 1fr; }
   .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portfolio-card:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: calc(50% - 10px); justify-self: center; width: 100%; }
   .plan-grid { grid-template-columns: 1fr; max-width: 620px; }
   .pricing-extras, .policy-strip { max-width: 620px; }
   .policy-strip { grid-template-columns: 1fr; gap: 12px; }
@@ -1005,6 +1009,7 @@ main.legal .legal-contact strong { color: var(--plum); }
   }
   .portfolio-grid::-webkit-scrollbar { display: none; }
   .portfolio-card { scroll-snap-align: start; }
+  .portfolio-card:last-child:nth-child(odd) { grid-column: auto; max-width: none; justify-self: stretch; }
 
   .feature-grid { gap: 10px; }
   .feature-card { padding: 20px 16px; }
@@ -1019,6 +1024,9 @@ main.legal .legal-contact strong { color: var(--plum); }
   .industry-body { padding: 16px 18px; }
 
   .volume-grid { grid-template-columns: 1fr; }
+  .benefit-list { padding-left: 0; }
+  .benefit-list .benefit:nth-child(2), .benefit-list .benefit:nth-child(3) { margin-left: 0; }
+  .benefit { padding: 20px 18px; gap: 14px; }
   .pillar-grid { grid-template-columns: 1fr; }
   .pillar, .pillar:first-child, .pillar:last-child { padding: 24px 64px 22px 18px; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; }
   .pillar-num { top: 24px; right: 18px; margin-bottom: 0; }
@@ -1031,7 +1039,11 @@ main.legal .legal-contact strong { color: var(--plum); }
 }
 
 @media (max-width: 400px) {
-  .header-actions .btn-sm { padding-inline: 14px; }
+  /* Long CTA labels wrap instead of pushing past the screen edge */
+  .btn { white-space: normal; text-align: center; }
+  .btn-lg { padding-inline: 18px; }
+  .header-actions .btn-sm { padding-inline: 14px; white-space: nowrap; }
+  .mobile-cta .btn { white-space: nowrap; }
   .hero-highlights { grid-template-columns: 1fr; }
   .site-header .brand-logo { height: 26px; }
   .feature-card { padding: 18px 14px; }

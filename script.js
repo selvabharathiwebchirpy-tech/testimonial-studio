@@ -466,6 +466,20 @@ function initCompare() {
 
   const setPos = p => compare.style.setProperty('--pos', `${p}%`);
 
+  // Show each video's thumbnail straight away so the stage never looks like it is loading.
+  // The poster stays on top until that YouTube player is actually playing.
+  if (hasVideo) {
+    [[rawYoutubeId, 'raw'], [finalYoutubeId, 'final']].forEach(([videoId, layer]) => {
+      const poster = $(`[data-layer="${layer}"] .compare-poster`, stage);
+      if (!poster) return;
+      const img = document.createElement('img');
+      img.src = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
+      img.alt = '';
+      img.decoding = 'async';
+      poster.replaceChildren(img);
+    });
+  }
+
   function startManualVideoPlayback() {
     manualVideoPlayback = true;
     if (!videos) return;
@@ -567,23 +581,30 @@ function initCompare() {
         const mount = document.createElement('div');
         mount.id = `compare-youtube-${layer}`;
         mount.className = 'compare-youtube-player';
-        host.replaceChildren(mount);
+        // Keep the poster in place; the player mounts underneath it.
+        host.prepend(mount);
+        const playerVars = {
+          autoplay: 0, controls: 0, disablekb: 1, fs: 0, modestbranding: 1,
+          playsinline: 1, rel: 0, enablejsapi: 1
+        };
+        // A page opened from disk reports origin "null", which YouTube rejects.
+        if (/^https?:$/.test(window.location.protocol)) playerVars.origin = window.location.origin;
         let player;
         player = new YT.Player(mount.id, {
           width: '100%',
           height: '100%',
           videoId,
-          playerVars: {
-            autoplay: 0, controls: 0, disablekb: 1, fs: 0, modestbranding: 1,
-            playsinline: 1, rel: 0, enablejsapi: 1, origin: window.location.origin
-          },
+          playerVars,
           events: {
             onReady: event => {
               event.target.getIframe().title = layer === 'raw' ? 'Raw customer video' : 'Finished testimonial video';
               event.target.mute();
               event.target.setVolume(100);
               applySound();
-              if (manualVideoPlayback || revealStarted) event.target.playVideo();
+              if (stageVisible && (manualVideoPlayback || revealStarted)) event.target.playVideo();
+            },
+            onStateChange: event => {
+              if (event.data === YT.PlayerState.PLAYING) host.classList.add('is-playing');
             },
             onError: () => {
               note.textContent = 'One of the YouTube videos cannot be embedded. Check that its owner allows embedding.';
@@ -610,6 +631,14 @@ function initCompare() {
   }
 
   if ('IntersectionObserver' in window) {
+    // Start loading the YouTube players well before the comparison scrolls into view.
+    const preloadObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      loadPlayers();
+      preloadObserver.disconnect();
+    }, { rootMargin: '900px 0px' });
+    if (hasVideo) preloadObserver.observe(stage);
+
     entryObserver = new IntersectionObserver(([entry]) => {
       stageVisible = entry.isIntersecting;
       if (stageVisible && hasVideo) loadPlayers();
